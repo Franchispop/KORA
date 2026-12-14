@@ -277,6 +277,32 @@ h2{margin:0 0 4px;font-size:17px}
 #imgView .nm{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mut);font-size:12.5px}
 img.av,img.cv,img.cat-cover{cursor:zoom-in}
 </style>
+<style>
+/* iPhone (app instalada): a veces el área visible mide menos que la pantalla y queda una franja vacía abajo.
+   --gap se calcula en vivo y estira las pantallas y la barra para cubrirla. En el resto de los equipos vale 0. */
+.view{bottom:calc(-1 * var(--gap,0px))}
+#nav{bottom:calc(10px + env(safe-area-inset-bottom,0px) - var(--gap,0px))}
+</style>
+<script>
+(function(){
+  var r=document.documentElement;
+  function fix(){
+    var g=0;
+    try{
+      if(navigator.standalone===true&&matchMedia('(orientation:portrait)').matches){
+        var d=screen.height-window.innerHeight;
+        if(d>20&&d<90)g=d;
+      }
+    }catch(e){}
+    r.style.setProperty('--gap',g+'px');
+  }
+  fix();
+  window.addEventListener('resize',fix);
+  window.addEventListener('pageshow',fix);
+  window.addEventListener('orientationchange',function(){setTimeout(fix,300)});
+  document.addEventListener('visibilitychange',fix);
+})();
+</script>
 </head>
 <body>
 
