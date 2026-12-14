@@ -247,6 +247,21 @@ h2{margin:0 0 4px;font-size:17px}
 .drf{color:var(--ac);font-weight:600}
 @media(prefers-reduced-motion:reduce){button,details.acc>summary::after{transition:none}.dt{animation:none}}
 
+
+/* ---------- categorías y ficha ---------- */
+.tagbar{display:flex;gap:6px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:none}
+.tagbar::-webkit-scrollbar{display:none}
+.tg{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--mut);border-radius:999px;padding:4px 11px;font-size:12px;min-height:30px;white-space:nowrap}
+.tg.on{background:var(--ac);border-color:var(--ac);color:var(--acx);font-weight:600}
+.tgs{display:flex;gap:4px;flex-wrap:wrap}
+.tgs .chip{font-size:10.5px;padding:1px 7px}
+.tagedit{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.cc[data-id]{cursor:pointer}
+.vw-sec{margin-top:13px}
+.vw-sec h4{margin:0 0 3px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+.vw-sec p{margin:0;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.vw-plot{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:12px;background:var(--ac2);font-size:13.5px;line-height:1.5;white-space:pre-wrap}
+#vwHead .av{width:72px;height:72px;font-size:28px}
 /* ---------- visor de foto ---------- */
 #imgView{display:none;position:fixed;inset:0;z-index:70;background:rgba(3,5,10,.9);align-items:center;justify-content:center;padding:16px;cursor:zoom-out;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #imgView.show{display:flex}
@@ -267,6 +282,8 @@ img.av,img.cv,img.cat-cover{cursor:zoom-in}
 <section class="view" data-v="chars" id="vChars">
   <div class="vh"><h1>Mis personajes</h1><button class="pri sm" data-a="newc">＋ Nuevo</button></div>
   <div class="vb"><div class="wrap">
+    <input class="cat-search" id="charQ" type="search" autocomplete="off" placeholder="Buscar personaje o categoría…" style="margin-top:0">
+    <div class="tagbar" id="charTags"></div>
     <div class="cc-grid" id="charGrid"></div>
   </div></div>
 </section>
@@ -281,6 +298,7 @@ img.av,img.cv,img.cat-cover{cursor:zoom-in}
   <div class="vb"><div class="wrap">
     <p class="hint" style="margin:0">Explora personajes compartidos, personalízalos a tu gusto al bajarlos o sube nuevos personajes (incluso sin tener chat con ellos).</p>
     <input class="cat-search" id="catQ" type="search" autocomplete="off" placeholder="Buscar personaje por nombre o rasgo…">
+    <div class="tagbar" id="catTags"></div>
     <div id="catList" class="cat-grid"></div>
     <div id="catPreview" style="display:none;margin-top:10px">
       <div class="pr" id="catPvHead"></div>
@@ -424,6 +442,15 @@ img.av,img.cv,img.cat-cover{cursor:zoom-in}
   </div>
 </div>
 
+<div class="ov" id="dView" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="pr" id="vwHead" style="margin-top:0"></div>
+    <div class="tgs" id="vwTags" style="margin-top:8px"></div>
+    <div id="vwBody"></div>
+    <div class="btns" style="margin-top:14px"><button class="pri" id="vwChat">Chatear</button><button id="vwEdit">Editar</button><button id="vwClose">Cerrar</button></div>
+  </div>
+</div>
+
 <div class="ov" id="dMem" role="dialog" aria-modal="true">
   <div class="box">
     <h2>Memoria de la historia</h2>
@@ -437,6 +464,8 @@ img.av,img.cv,img.cat-cover{cursor:zoom-in}
     <div class="btns" style="margin-top:6px"><button class="sm" data-rule="Nadie llama ni escribe por celular: no hay llamadas ni mensajes.">Sin llamadas</button><button class="sm" data-rule="Nadie interrumpe la escena ni llega de repente.">Sin interrupciones</button><button class="sm" data-rule="Los personajes secundarios solo aparecen si yo los menciono.">Sin secundarios</button></div>
     <label for="sum">🧠 Memoria automática (puedes corregirla)</label>
     <textarea id="sum" rows="9"></textarea>
+    <label for="memChron">📜 Cronología (hechos importantes en orden; se completa sola y evita que se olvide lo antiguo)</label>
+    <textarea id="memChron" rows="6" placeholder="Aquí se irán guardando los hechos importantes de la historia, uno por línea."></textarea>
     <label for="memNotes">📝 Notas automáticas recientes (el personaje las anota solo mientras conversan)</label>
     <textarea id="memNotes" rows="3" readonly placeholder="Aquí aparecerán los datos nuevos que vaya anotando el personaje."></textarea>
     <p class="hint" id="sumMsg" role="status"></p>
@@ -470,8 +499,13 @@ img.av,img.cv,img.cat-cover{cursor:zoom-in}
     <label for="initPer">¿Qué Persona quieres usar?</label>
     <select id="initPer"></select>
     <label for="initStage">¿Cómo empieza la relación en esta historia?</label>
-    <select id="initStage"><option value="n:1">Desconocidos o tensión inicial</option><option value="n:2">Se conocen, con confianza incipiente</option><option value="n:3">Amigos cercanos / complicidad</option><option value="n:4">Atracción mutua (aún no son pareja)</option><option value="n:5">Ya son pareja / relación establecida</option><optgroup label="Con historia previa"><option value="e:1">Ex pareja · ruptura reciente, con tensión</option><option value="e:2">Ex pareja · se tratan con cordialidad</option><option value="a:1">Ex amigos · distanciados</option><option value="a:2">Ex amigos · se tratan con cordialidad</option></optgroup></select>
-    <label for="initMsg">Mensaje inicial del personaje (opcional)</label>
+    <select id="initStage"><option value="n:1">Desconocidos o tensión inicial</option><option value="n:2">Se conocen, con confianza incipiente</option><option value="n:3">Amigos cercanos / complicidad</option><option value="n:4">Atracción mutua (aún no son pareja)</option><option value="n:5">Ya son pareja / relación establecida</option><optgroup label="Con historia previa"><option value="l:1">Enemies to lovers · se llevan mal abiertamente</option><option value="l:2">Enemies to lovers · tregua incómoda</option><option value="e:1">Ex pareja · ruptura reciente, con tensión</option><option value="e:2">Ex pareja · se tratan con cordialidad</option><option value="a:1">Ex amigos · distanciados</option><option value="a:2">Ex amigos · se tratan con cordialidad</option></optgroup></select>
+    <div id="initGreetBox" style="display:none">
+      <label for="initGreet">Mensaje inicial del personaje</label>
+      <select id="initGreet"></select>
+      <div class="cat-detail" id="initGreetPv" style="margin-top:6px;max-height:150px;overflow:auto"></div>
+    </div>
+    <label for="initMsg" id="initMsgLbl">Mensaje inicial del personaje (opcional)</label>
     <textarea id="initMsg" rows="3" placeholder="Ej: _se apoya en el marco de la puerta sin apartar la vista_ Vas a quedarte ahí callada?"></textarea>
     <div class="btns">
       <button class="pri" id="initSave">Crear historia</button>
@@ -508,15 +542,21 @@ img.av,img.cv,img.cat-cover{cursor:zoom-in}
     <input type="file" id="chF" accept="image/*" hidden>
 
     <label for="cN">Nombre</label><input id="cN" placeholder="Ej: Ryan Brooks">
+    <label for="cPlot">Resumen de la trama (se muestra en la ficha y en Compartidos)</label><textarea id="cPlot" rows="3" maxlength="600" placeholder="Ej: Ryan y tú compiten por la misma beca. Se detestan desde primer año, pero un viaje del equipo los obliga a compartir habitación."></textarea>
+    <label>Categorías</label><div class="tagedit" id="cTags"></div>
+    <div class="btns" style="margin-top:0"><input id="cTagIn" placeholder="Categoría propia…" maxlength="24" style="flex:1;min-width:0"><button type="button" id="cTagAdd">Agregar</button></div>
     <label for="cF">Características físicas y apariencia</label><textarea id="cF" rows="2" placeholder="Ej: 22 años, 1.86 m, complexión atlética, cabello oscuro..."></textarea>
     <label for="cP">Personalidad, carácter y forma de hablar</label><textarea id="cP" rows="4" placeholder="Ej: Dominante, directo, seco e irónico..."></textarea>
     <label for="cBg">Trasfondo, pasado e historia de fondo</label><textarea id="cBg" rows="3" placeholder="Ej: Creció en un barrio complicado, perdió a su hermano mayor en un accidente..."></textarea>
     <label for="cRel">Relaciones y vínculos (cómo se relaciona con {{user}} y con los demás)</label><textarea id="cRel" rows="2" placeholder="Ej: Compañero de equipo y rival sano de {{user}}; mejor amigo de Lucas..."></textarea>
     <label for="cCast">Personajes secundarios que deben aparecer e interactuar (uno por línea: Nombre: quién es y cómo habla)</label>
     <textarea id="cCast" rows="3" placeholder="Ej:&#10;Lucas: mejor amigo de Ryan, bromista, siempre aparece con comida.&#10;Coach Reyes: entrenador estricto, habla poco y seco."></textarea>
-    <label for="cG">Saludo inicial (usa {{user}} y {{char}} si quieres)</label><textarea id="cG" rows="2"></textarea>
+    <label for="cG">Mensaje inicial 1 (usa {{user}} y {{char}} si quieres)</label><textarea id="cG" rows="2"></textarea>
+    <div id="cGx"></div>
+    <div class="btns" style="margin-top:6px"><button type="button" class="sm" id="cGAdd">＋ Agregar otro mensaje inicial</button></div>
+    <p class="hint" style="margin-top:2px">Con varios, al empezar una historia eliges cuál usar (o uno al azar) y puedes alternar entre ellos con ‹ ›.</p>
     <label for="cE">Ejemplos de diálogo</label><textarea id="cE" rows="2"></textarea>
-    <label for="cStart">Punto de partida de la relación con {{user}}</label><select id="cStart"><option value="n:1">Desconocidos o tensión inicial</option><option value="n:2">Se conocen, con confianza incipiente</option><option value="n:3">Amigos cercanos / complicidad</option><option value="n:4">Atracción mutua (aún no son pareja)</option><option value="n:5">Ya son pareja / relación establecida</option><optgroup label="Con historia previa"><option value="e:1">Ex pareja · ruptura reciente, con tensión</option><option value="e:2">Ex pareja · se tratan con cordialidad</option><option value="a:1">Ex amigos · distanciados</option><option value="a:2">Ex amigos · se tratan con cordialidad</option></optgroup></select>
+    <label for="cStart">Punto de partida de la relación con {{user}}</label><select id="cStart"><option value="n:1">Desconocidos o tensión inicial</option><option value="n:2">Se conocen, con confianza incipiente</option><option value="n:3">Amigos cercanos / complicidad</option><option value="n:4">Atracción mutua (aún no son pareja)</option><option value="n:5">Ya son pareja / relación establecida</option><optgroup label="Con historia previa"><option value="l:1">Enemies to lovers · se llevan mal abiertamente</option><option value="l:2">Enemies to lovers · tregua incómoda</option><option value="e:1">Ex pareja · ruptura reciente, con tensión</option><option value="e:2">Ex pareja · se tratan con cordialidad</option><option value="a:1">Ex amigos · distanciados</option><option value="a:2">Ex amigos · se tratan con cordialidad</option></optgroup></select>
     <label for="cR">Ritmo y límites de la relación (ej. slow burn estricto)</label><textarea id="cR" rows="2" placeholder="Ej: slow burn estricto. Confía poco a poco..."></textarea>
     <label for="cW">Ficha fija / lorebook (datos que nunca deben olvidarse)</label><textarea id="cW" rows="2"></textarea>
     <div class="btns"><button class="pri" id="cSave">Guardar</button><button id="cClose">Cancelar</button></div>
@@ -558,6 +598,9 @@ img.av,img.cv,img.cat-cover{cursor:zoom-in}
     <div class="pr"><span id="peAv"></span><div class="btns" style="margin:0"><button id="pePick">Subir foto</button><button id="peRm">Quitar</button></div></div>
     <input type="file" id="peF" accept="image/*" hidden>
     <label for="pN">Nombre y apellido (el personaje te llamará solo por el primer nombre)</label><input id="pN" placeholder="Ej: Camila Soto">
+    <label for="pPron">Pronombres (el personaje los usará al hablar y narrar sobre ti)</label>
+    <select id="pPron"><option value="">Sin especificar</option><option value="ella">Ella</option><option value="el">Él</option><option value="elle">Elle</option><option value="otro">Otros…</option></select>
+    <input id="pPronOther" placeholder="Ej: ella/elle, they/them" maxlength="40" style="display:none;margin-top:6px">
     <label for="pF">Apariencia física y vestimenta habitual</label><textarea id="pF" rows="2" placeholder="Ej: 20 años, 1.60 m, contextura atlética..."></textarea>
     <label for="pD">Personalidad, carácter y forma de hablar</label><textarea id="pD" rows="3" placeholder="Ej: Determinada, competitiva, sarcástica..."></textarea>
     <label for="pB">Trasfondo, ocupación y relación con el personaje</label><textarea id="pB" rows="3" placeholder="Ej: Patinadora artística..."></textarea>
@@ -628,7 +671,7 @@ const LEN={
  corta:{t:380,d:'1 o 2 párrafos cortos (unas 60 a 120 palabras): un gesto o acción, una o dos líneas de diálogo con voz propia y un detalle sensorial o emocional preciso.'},
  media:{t:760,d:'2 a 4 párrafos (unas 150 a 250 palabras): alterna acción y diálogo, suma un detalle sensorial concreto, una reacción física de {{char}} con subtexto y cierra con un gancho.'},
  larga:{t:1250,d:'4 a 6 párrafos (unas 300 a 450 palabras): narrativa inmersiva y envolvente; desarrolla el entorno, la tensión emocional, los pensamientos de {{char}} y la interacción con ritmo, alternando acción y diálogo.'},
- memo:{t:1800,d:''}
+ memo:{t:2800,d:''}
 };
 
 const dflt=()=>({set:{prov:'groq',keys:{groq:'',gemini:'',openrouter:''},model:{groq:PROV.groq.models[0],gemini:PROV.gemini.models[0],openrouter:PROV.openrouter.models[0]},temp:.88,len:'media',theme:'rosa',auto:8,win:30,syncKey:'',init:'alta',castEvery:5,fmt:'janitor',burn:'estricto',mig3:1,mig4:1,mig5:1},chars:[],pers:[],char:null,per:null,chats:[],cur:null,n:0,lastSavedAt:0});
@@ -749,10 +792,11 @@ function boot(){
 function applyGreeting(text,h,p){
   return String(text||'').replace(/\{\{user\}\}/gi,firstName(p)).replace(/\{\{char\}\}/gi,h.name);
 }
-function createChatWithGreeting(customGreeting,chosenPerId,startStage){
+const allGreetings=h=>[h&&h.greeting].concat(Array.isArray(h&&h.greetings)?h.greetings:[]).map(x=>String(x||'').trim()).filter(Boolean);
+function createChatWithGreeting(customGreeting,chosenPerId,startStage,greetIdx){
   const h=ch(S.char);if(!h)return;
   const pid=(chosenPerId&&pe(chosenPerId))?chosenPerId:(pe(S.per)?S.per:S.pers[0].id);
-  S.per=pid;
+  S.per=pid;h.lastPer=pid;
   const p=pe(pid);
   S.n++;
   const baseName=(h&&h.name&&h.name.trim())||'Historia';
@@ -762,22 +806,50 @@ function createChatWithGreeting(customGreeting,chosenPerId,startStage){
   const ps=parseStart(startStage||startVal(h));
   c.track=ps.track;c.stage=ps.stage;c.stageFloor=ps.stage;c.stageAt=0;
   const trimmed=(customGreeting||'').trim();
-  const rawGreeting=trimmed||h.greeting||'';
-  if(trimmed && !h.greeting)h.greeting=trimmed;
-  if(rawGreeting)c.msgs.push({r:'bot',t:applyGreeting(rawGreeting,h,p)});
+  const gl=allGreetings(h);
+  let rawGreeting=trimmed,gi=-1;
+  if(!trimmed&&gl.length){
+    gi=greetIdx==='rand'?Math.floor(Math.random()*gl.length):Math.min(gl.length-1,Math.max(0,+greetIdx||0));
+    rawGreeting=gl[gi];
+  }
+  if(trimmed&&!gl.length)h.greeting=trimmed;
+  if(rawGreeting){
+    const gm={r:'bot',t:applyGreeting(rawGreeting,h,p)};
+    /* con varios mensajes iniciales, se pueden alternar con ‹ › antes de responder */
+    if(gi>=0&&gl.length>1){gm.alts=gl.map(g=>applyGreeting(g,h,p));gm.ai=gi}
+    c.msgs.push(gm);
+  }
   S.chats.unshift(c);S.cur=c.id;save();scheduleCloudSave();go('chat');
 }
+const lastPerFor=cid=>{const h=ch(cid);return h&&pe(h.lastPer)?h.lastPer:S.per};
 function populateInitPersonas(selectedId){
   const sel=$('#initPer');
   const activeId=selectedId||(pe(S.per)?S.per:S.pers[0].id);
-  sel.innerHTML=S.pers.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name||'Sin nombre')+(p.id===activeId?' (actual)':'')+'</option>').join('');
+  sel.innerHTML=S.pers.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name||'Sin nombre')+(p.id===activeId?' (última usada)':'')+'</option>').join('');
   sel.value=activeId;
 }
+function updateInitGreetPv(){
+  const h=ch(S.char),gl=allGreetings(h),v=$('#initGreet').value;
+  if(v==='rand'){$('#initGreetPv').textContent='Se elegirá uno al azar al crear la historia. Podrás alternar entre todos con ‹ › antes de responder.';return}
+  const p=pe($('#initPer').value)||pe(S.per)||S.pers[0];
+  $('#initGreetPv').textContent=applyGreeting(gl[+v]||'',h,p);
+}
+function populateInitGreets(h){
+  const gl=allGreetings(h),box=$('#initGreetBox');
+  if(gl.length<2){box.style.display='none';$('#initMsgLbl').textContent='Mensaje inicial del personaje (opcional)';return}
+  const short=t=>{const x=t.replace(/[_*"]/g,'').replace(/\s+/g,' ').trim();return x.length>46?x.slice(0,46)+'…':x};
+  $('#initGreet').innerHTML=gl.map((g,i)=>'<option value="'+i+'">'+(i+1)+' · '+esc(short(g))+'</option>').join('')+'<option value="rand">🎲 Al azar</option>';
+  $('#initGreet').value='0';
+  box.style.display='';
+  $('#initMsgLbl').textContent='O escribe uno distinto (reemplaza al elegido)';
+  updateInitGreetPv();
+}
 function newChat(askFirst){
-  if(askFirst===false){createChatWithGreeting('',S.per);return;}
-  populateInitPersonas(S.per);
+  if(askFirst===false){createChatWithGreeting('',lastPerFor(S.char));return;}
+  populateInitPersonas(lastPerFor(S.char));
   $('#initMsg').value='';
   const hh=ch(S.char);$('#initStage').value=hh?startVal(hh):'n:1';
+  populateInitGreets(hh);
   openDlg($('#dInit'));
 }
 function delChat(id){
@@ -855,19 +927,59 @@ function renderChats(){
     const dr=drafts[c.id]?String(drafts[c.id]).replace(/\s+/g,' ').trim():'';
     const pv=last?last.t.replace(/[_*]/g,'').replace(/\s+/g,' ').trim().slice(0,100):'Sin mensajes todavía';
     return '<div class="ci" data-c="'+c.id+'">'+av(h.img,h.name)
-      +'<div class="info"><div class="tt">'+esc(c.title)+'</div><div class="su">'+esc(h.name)+' · <span class="chip">💬 '+nmsg(c.msgs.length)+'</span></div><div class="pv">'+(dr?'<span class="drf">✏️ Borrador · </span>'+esc(dr.slice(0,80)):esc(pv))+'</div></div>'
+      +'<div class="info"><div class="tt">'+esc(c.title)+'</div><div class="su">'+esc(h.name)+(pe(c.pid)?' · 👤 '+esc(firstName(pe(c.pid))):'')+' · <span class="chip">💬 '+nmsg(c.msgs.length)+'</span></div><div class="pv">'+(dr?'<span class="drf">✏️ Borrador · </span>'+esc(dr.slice(0,80)):esc(pv))+'</div></div>'
       +'<button class="x" data-x="'+c.id+'" aria-label="Eliminar historia">✕</button></div>';
   }).join('');
 }
+const PRESET_TAGS=['Mafia','Relación establecida','Enemies to lovers','Realeza','Slow burn','Ex pareja','Universidad','Fantasía','Oscuro','Drama','Comedia','Sobrenatural','Celebridad','Deportes','Militar','Matrimonio arreglado'];
+let charTag='',charQ='',catTag='';
+const tagsOf=h=>Array.isArray(h&&h.tags)?h.tags:[];
+const tagKey=t=>String(t||'').toLowerCase();
+const hasTag=(list,t)=>list.some(x=>tagKey(x)===tagKey(t));
+const cleanTag=t=>String(t||'').trim().replace(/\s+/g,' ').slice(0,24);
+const tagChips=(list,max)=>{const l=list.slice(0,max||3);return l.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+(list.length>l.length?'<span class="chip">+'+(list.length-l.length)+'</span>':'')};
+function tagBarHtml(items,sel){
+  const cnt=new Map();
+  items.forEach(h=>tagsOf(h).forEach(t=>{const k=tagKey(t);const o=cnt.get(k)||{t:t,n:0};o.n++;cnt.set(k,o)}));
+  if(!cnt.size)return '';
+  const list=[...cnt.values()].sort((a,b)=>b.n-a.n||a.t.localeCompare(b.t));
+  return '<button class="tg'+(sel?'':' on')+'" data-tg="">Todas</button>'+list.map(o=>'<button class="tg'+(tagKey(o.t)===tagKey(sel)?' on':'')+'" data-tg="'+esc(o.t)+'">'+esc(o.t)+' · '+o.n+'</button>').join('');
+}
 function renderChars(){
-  $('#charGrid').innerHTML=S.chars.map(h=>{
+  if(charTag&&!S.chars.some(h=>hasTag(tagsOf(h),charTag)))charTag='';
+  const bar=$('#charTags');bar.innerHTML=tagBarHtml(S.chars,charTag);bar.style.display=bar.innerHTML?'':'none';
+  const q=charQ.trim().toLowerCase();
+  const list=S.chars.filter(h=>{
+    if(charTag&&!hasTag(tagsOf(h),charTag))return false;
+    if(!q)return true;
+    return ((h.name||'')+' '+tagsOf(h).join(' ')+' '+(h.plot||'')).toLowerCase().includes(q);
+  });
+  $('#charGrid').innerHTML=list.map(h=>{
     const n=S.chats.filter(x=>x.cid===h.id).reduce((a,x)=>a+x.msgs.length,0);
-    const d=(h.prompt||h.bg||h.phys||h.rel||h.world||'').trim();
-    return '<div class="cc">'+(h.img?'<img class="cv" src="'+esc(h.img)+'" alt="">':'<div class="cv">'+esc((h.name||'?')[0].toUpperCase())+'</div>')
-      +'<div class="bd"><div class="nm">'+esc(h.name||'Sin nombre')+'</div><div class="ds">'+(d?esc(d):'Sin descripción todavía.')+'</div>'
+    const d=(h.plot||h.prompt||h.bg||h.phys||h.rel||h.world||'').trim();
+    const tg=tagsOf(h);
+    return '<div class="cc" data-a="view" data-id="'+h.id+'">'+(h.img?'<img class="cv" src="'+esc(h.img)+'" alt="">':'<div class="cv">'+esc((h.name||'?')[0].toUpperCase())+'</div>')
+      +'<div class="bd"><div class="nm">'+esc(h.name||'Sin nombre')+'</div>'
+      +(tg.length?'<div class="tgs">'+tagChips(tg,3)+'</div>':'')
+      +'<div class="ds">'+(d?esc(d):'Sin descripción todavía.')+'</div>'
       +'<div><span class="chip">💬 '+nmsg(n)+'</span></div>'
       +'<div class="bt"><button class="pri" data-a="chat" data-id="'+h.id+'">Chatear</button><button data-a="edit" data-id="'+h.id+'">Editar</button></div></div></div>';
-  }).join('')+'<div class="cc new" data-a="newc"><b>＋</b>Nuevo personaje</div>';
+  }).join('')+((charTag||q)&&!list.length?'<p class="hint" style="grid-column:1/-1">No hay personajes con ese filtro.</p>':'')+'<div class="cc new" data-a="newc"><b>＋</b>Nuevo personaje</div>';
+}
+function openView(id){
+  const h=ch(id);if(!h)return;
+  const p=pe(S.per),u=p?firstName(p):'tú';
+  const ph=t=>esc(String(t||'').replace(/\{\{user\}\}/gi,u).replace(/\{\{char\}\}/gi,h.name));
+  const nc=S.chats.filter(x=>x.cid===h.id).length;
+  $('#vwHead').innerHTML=av(h.img,h.name)+'<div style="min-width:0"><div class="cat-title" style="font-size:18px">'+esc(h.name||'Sin nombre')+'</div><div class="cat-by">'+(nc?nc+(nc===1?' historia':' historias'):'Aún sin historias')+'</div></div>';
+  const tg=tagsOf(h);$('#vwTags').innerHTML=tagChips(tg,8);$('#vwTags').style.display=tg.length?'':'none';
+  const sv=startVal(h),op=[...$('#cStart').options].find(o=>o.value===sv);
+  const secs=[['Apariencia',h.phys],['Personalidad y forma de hablar',h.prompt],['Trasfondo e historia',h.bg],['Relaciones y vínculos',h.rel],['Personajes secundarios',h.cast],['Punto de partida de la relación',sv==='n:1'?'':(op?op.textContent:'')],['Ritmo y límites',h.pace],['Ficha fija / lorebook',h.world],...(()=>{const gl=allGreetings(h);return gl.length>1?gl.map((g,i)=>['Mensaje inicial '+(i+1),g]):[['Saludo inicial',gl[0]||'']]})(),['Ejemplos de diálogo',h.examples]].filter(x=>(x[1]||'').trim());
+  $('#vwBody').innerHTML=(h.plot?'<div class="vw-plot">'+ph(h.plot)+'</div>':'')
+    +(secs.length?secs.map(x=>'<div class="vw-sec"><h4>'+x[0]+'</h4><p>'+ph(x[1])+'</p></div>').join(''):(h.plot?'':'<p class="hint" style="margin-top:12px">Este personaje aún no tiene ficha. Toca Editar para completarla.</p>'));
+  $('#vwChat').onclick=()=>{closeDlg($('#dView'));openCharChat(id)};
+  $('#vwEdit').onclick=()=>{closeDlg($('#dView'));openCh(id)};
+  openDlg($('#dView'));
 }
 function renderProfile(){
   const active=pe(S.per)||S.pers[0];
@@ -877,6 +989,7 @@ function renderProfile(){
   if(active){
     const preview=[
       active.phys?'<strong>Apariencia:</strong> '+esc(active.phys):'',
+      active.pron?'<strong>Pronombres:</strong> '+esc(pronLabel(active.pron)):'',
       active.desc?'<strong>Carácter:</strong> '+esc(active.desc):'',
       active.bg?'<strong>Trasfondo:</strong> '+esc(active.bg):''
     ].filter(Boolean).join(' · ');
@@ -903,7 +1016,7 @@ function renderChat(){
   const c=cur(),h=c&&ch(c.cid);
   if(!c||!h){go('chats');return}
   $('#ttl').textContent=c.title;
-  $('#sub').textContent=h.name+' · '+nmsg(c.msgs.length);
+  $('#sub').textContent=h.name+(pe(c.pid)?' · 👤 '+firstName(pe(c.pid)):'')+' · '+nmsg(c.msgs.length);
   const sg=$('#stg');
   if((S.set.burn||'estricto')!=='libre'){sg.title='Etapa '+stageOf(c)+' de 5: '+stagesFor(c)[stageOf(c)-1].n;sg.innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(i<=stageOf(c)?'on':'')+'"></i>').join('')}else sg.innerHTML='';
   $('#hav').innerHTML=av(h.img,h.name);
@@ -946,7 +1059,9 @@ function sheet(title,items){
 }
 function openStory(id){
   const c=S.chats.find(x=>x.id===id);if(!c)return;
-  S.cur=c.id;S.char=c.cid;if(pe(c.pid))S.per=c.pid;save();go('chat');
+  S.cur=c.id;S.char=c.cid;
+  if(!pe(c.pid))c.pid=pe(S.per)?S.per:S.pers[0].id;   /* la persona de cada historia queda fija; solo se cambia desde el menú de esa historia */
+  save();go('chat');
   maybeInitMemory(c);
 }
 /* chats creados antes de la memoria nueva: se arma una vez la memoria y la etapa leyendo toda la historia */
@@ -977,10 +1092,10 @@ function pickPersona(forCurrentChat){
     sub:(p.desc||p.phys||'').slice(0,55),
     on:p.id===(forCurrentChat&&c?c.pid:S.per),
     fn:()=>{
+      if(forCurrentChat&&c){c.pid=p.id;save();scheduleCloudSave();render();toast('Persona de esta historia: '+(p.name||'Sin nombre'));return}
       S.per=p.id;
-      if(forCurrentChat&&c)c.pid=p.id;
       save();scheduleCloudSave();render();
-      toast('Persona activa: '+(p.name||'Sin nombre'));
+      toast('Persona activa para historias nuevas: '+(p.name||'Sin nombre'));
     }
   })));
 }
@@ -1065,6 +1180,13 @@ const TRACKS={
   {n:'Tensión reabierta',a:'los sentimientos y la atracción vuelven a ser evidentes y se nombran a medias; gestos íntimos suaves (tomar la mano, un abrazo largo) y un posible beso cargado de historia, sin dar por hecho que vuelven',i:'inicia gestos íntimos suaves y puede dar un primer beso cuando la escena lo pida'},
   {n:'Reconciliados / pareja de nuevo',a:'volvieron a estar juntos; afecto abierto y natural, con lo aprendido de la ruptura y sus viejas heridas ya habladas',i:'inicia con naturalidad besos, abrazos, caricias y cercanía física'}
  ],
+ l:[
+  {n:'Enemigos declarados',a:'ya se conocen y se llevan mal: hostilidad abierta, pullas, sarcasmo, competencia y desprecio; saben las manías y los puntos débiles del otro y los usan; cualquier cortesía es forzada; ningún contacto físico más allá de choques o empujones accidentales',i:'inicia la pulla, el reto o la provocación; evita ayudar o ceder'},
+  {n:'Rivalidad y tregua incómoda',a:'siguen picándose, pero la situación los obliga a cooperar o a coincidir; respeto a regañadientes; ayudas disfrazadas de reproche; se observan más de lo que admiten',i:'inicia provocaciones y ayudas disfrazadas de reproche'},
+  {n:'Tensión y grietas',a:'el odio se convierte en tensión: saben demasiado del otro, hay celos o protección que niegan, miradas que se alargan y discusiones con electricidad; roces que se retiran rápido; vulnerabilidad involuntaria',i:'inicia discusiones cargadas, roces aparentemente accidentales y gestos de protección que luego niega'},
+  {n:'Atracción a regañadientes',a:'la atracción ya es evidente aunque la nieguen o la nombren a medias; la pelea sigue como defensa o juego; gestos íntimos suaves y un posible primer beso cargado de rabia y tensión si la escena lo ha ganado, sin dar por hecho que se rinden',i:'inicia gestos íntimos suaves y puede dar un primer beso cargado cuando la escena lo pida'},
+  {n:'Enamorados',a:'cedieron: afecto abierto y natural, con picardía; conservan las pullas y los roces como forma de cariño',i:'inicia con naturalidad besos, abrazos, caricias y cercanía, sin perder las pullas'}
+ ],
  a:[
   {n:'Distanciados',a:'se evitan o se tratan con frialdad; orgullo, dolor o malentendidos sin resolver; nada de complicidad',i:'inicia el silencio, la distancia o una pulla; evita la cercanía'},
   {n:'Trato civilizado',a:'saludos y charla superficial; esquivan lo que los separó; algún recuerdo en común se cuela sin querer',i:'inicia charlas neutras y pequeños gestos de cortesía'},
@@ -1073,12 +1195,24 @@ const TRACKS={
   {n:'Más unidos que antes',a:'vínculo profundo y leal, fortalecido por lo que superaron; afecto abierto y natural entre ellos',i:'inicia con naturalidad la cercanía, el apoyo y el afecto'}
  ]
 };
-const TRACK_NAMES={n:'Nueva relación',e:'Ex pareja',a:'Ex amigos'};
+const TRACK_NAMES={n:'Nueva relación',e:'Ex pareja',a:'Ex amigos',l:'Enemies to lovers'};
 const stagesFor=c=>TRACKS[c&&c.track]||TRACKS.n;
 const STAGES=TRACKS.n;
-const parseStart=v=>{const m=String(v||'').match(/^([nea]):([1-5])$/);return m?{track:m[1],stage:+m[2]}:{track:'n',stage:1}};
+const parseStart=v=>{const m=String(v||'').match(/^([neal]):([1-5])$/);return m?{track:m[1],stage:+m[2]}:{track:'n',stage:1}};
 const startVal=h=>((h&&h.startTrack)||'n')+':'+((h&&h.startStage)||1);
+const PRON={ella:'ella',el:'él',elle:'elle'};
+const pronLabel=v=>PRON[v]||String(v||'').trim();
+const pronOf=(c,p)=>String((c&&c.pron!=null)?c.pron:((p&&p.pron)||'')).trim();
+function pronRule(v,u){
+  v=String(v||'').trim();if(!v)return '';
+  const b='Pronombres de '+u+': ',fin=' Úsalos siempre, en la narración y en lo que digan los personajes, y nunca los cambies por tu cuenta: solo cambian si '+u+' lo indica.';
+  if(v==='ella')return b+'ella (femenino). Refiérete a '+u+' con "ella", "la" y "le" y con concordancia femenina (cansada, sola, sorprendida).'+fin;
+  if(v==='el')return b+'él (masculino). Refiérete a '+u+' con "él", "lo" y "le" y con concordancia masculina (cansado, solo, sorprendido).'+fin;
+  if(v==='elle')return b+'elle (neutro). Refiérete a '+u+' con "elle" y con concordancia neutra (cansade, sole, sorprendide) o con formas sin marca de género.'+fin;
+  return b+v+'. Refiérete a '+u+' con esos pronombres y con la concordancia que impliquen.'+fin;
+}
 function startClause(ps){
+  if(ps.track==='l')return '- Ya se conocen pero se llevan mal (enemies to lovers): hay rivalidad, rencor o choque de caracteres. La escena refleja esa hostilidad con pullas y tensión, sin ternura ni complicidad inmediata.\n';
   if(ps.track==='e')return '- Son ex pareja: tuvieron una relación romántica que terminó. La escena refleja esa historia compartida y la tensión del reencuentro (reproche, nostalgia, orgullo), sin ternura inmediata.\n';
   if(ps.track==='a')return '- Son ex amigos: la amistad se rompió o se enfrió. La escena refleja el pasado compartido y lo que quedó sin resolver, sin complicidad inmediata.\n';
   if(ps.stage>=5)return '- Ya son pareja desde antes de la historia: refleja la confianza, el cariño y la cotidianidad de una pareja.\n';
@@ -1089,6 +1223,10 @@ const burnNeed=b=>b==='estricto'?30:12;
 const stageOf=c=>Math.min(5,Math.max(1,c.stageSet||Math.max(c.stage||1,c.stageFloor||1)));
 function trackRule(burn,u,h,st,track){
   const modo=burn==='estricto'?'estricto':'gradual';
+  if(track==='l'){
+    if(st>=5)return 'Enemies to lovers completado: '+h.name+' y '+u+' cedieron y ahora están juntos. El afecto es abierto y natural, pero conservan las pullas, los roces y el humor ácido como forma de cariño; no los vuelvas dulces ni empalagosos de golpe.';
+    return 'Enemies to lovers ('+modo+'): '+h.name+' y '+u+' ya se conocen y se llevan mal (rivalidad, rencor, choque de caracteres o un conflicto concreto). Se conocen lo bastante como para saber dónde duele: no son desconocidos. La hostilidad se transforma muy despacio en tensión y luego en atracción, y cada cambio se gana con escenas (una ayuda inesperada, un momento de vulnerabilidad, un celo, una pelea que termina en silencio), nunca con palabras. Mientras la etapa lo exija, '+h.name+' sigue siendo hostil, orgulloso y provocador; la atracción se disfraza de pelea, de burla o de indiferencia. No inventes hechos importantes del pasado que no estén en la ficha ni en la historia. Dentro de lo que la etapa permite, '+h.name+' da los pasos; si '+u+' va más rápido, frena en personaje (se burla, se defiende, se aparta, niega lo evidente) sin sermonear. '+(burn==='estricto'?'Ante la duda, avanza menos.':'Un paso pequeño cada vez.');
+  }
   if(track==='e'){
     if(st>=5)return 'Reconciliación completa: '+h.name+' y '+u+' volvieron a estar juntos. El afecto es abierto y natural, y el pasado compartido (apodos, recuerdos, viejas heridas) forma parte de su dinámica. Conservan su carácter y sus roces; no hagas todo fácil ni empalagoso.';
     return 'Reconciliación lenta ('+modo+'): '+h.name+' y '+u+' fueron pareja y la relación terminó. Hay historia compartida real (recuerdos, apodos, costumbres, heridas y cosas sin resolver) y se conocen bien: no son desconocidos. No retomen la relación de golpe: cada acercamiento se gana con escenas, y el cariño convive con el reproche, el orgullo y el dolor. Usa el pasado con detalle y coherencia, sin inventar hechos importantes que no estén en la ficha ni en la historia. Dentro de lo que la etapa permite, '+h.name+' da los pasos; si '+u+' va más rápido, frena en personaje (duda, se defiende, saca un reproche, se aparta) sin sermonear. '+(burn==='estricto'?'Ante la duda, avanza menos.':'Un paso pequeño cada vez.');
@@ -1098,7 +1236,7 @@ function trackRule(burn,u,h,st,track){
 }
 function burnRule(burn,u,h,st,track){
   if(burn==='libre')return '';
-  if(track==='e'||track==='a')return trackRule(burn,u,h,st,track);
+  if(track==='e'||track==='a'||track==='l')return trackRule(burn,u,h,st,track);
   if(st>=5)return 'Relación establecida: '+h.name+' y '+u+' ya son pareja. El afecto, la confianza y la intimidad emocional son abiertos y naturales (apodos cariñosos, besos, cercanía física, costumbres compartidas). Aun así conservan su carácter, sus roces y sus propios conflictos: no hagas todo fácil ni empalagoso.';
   const modo=burn==='estricto'?'Slow burn ESTRICTO':'Slow burn gradual';
   return modo+': la relación entre '+h.name+' y '+u+' crece muy despacio y cada paso se gana con escenas, no con palabras. Nunca te saltes etapas ni des por hecho una intimidad que no ocurrió. La atracción se muestra como tensión contenida (miradas que se evitan o se sostienen, roces casuales, indirectas, evasivas, celos disimulados, silencios), no se declara antes de que la etapa lo permita. Dentro de lo que la etapa permite, '+h.name+' es quien da los pasos: no esperes a que '+u+' inicie siempre. Si '+u+' intenta ir más rápido de lo que la etapa permite, '+h.name+' frena en personaje (duda, bromea, cambia de tema, se aparta o pone una condición) sin sermonear ni romper la escena. '+(burn==='estricto'?'Cada etapa requiere muchas escenas y un momento significativo; ante la duda, avanza menos.':'Puedes avanzar con algo más de fluidez, pero siempre un paso pequeño cada vez.');
@@ -1114,6 +1252,7 @@ function sys(c){
   if(h.phys)s+='\n# APARIENCIA Y PRESENCIA DE '+h.name.toUpperCase()+'\n'+ph(h.phys)+'\n';
   if(h.prompt)s+='\n# PERSONALIDAD, CARÁCTER Y FORMA DE HABLAR\n'+ph(h.prompt)+'\n';
   if(h.bg)s+='\n# TRASFONDO, PASADO E HISTORIA\n'+ph(h.bg)+'\n';
+  if(h.plot)s+='\n# PREMISA DE LA TRAMA (punto de partida de esta historia; si el chat dice otra cosa, manda el chat)\n'+ph(h.plot)+'\n';
   if(h.rel)s+='\n# RELACIONES Y VÍNCULOS DE '+h.name.toUpperCase()+'\n'+ph(h.rel)+'\nAplícalos solo cuando la escena, un tema o un tercero lo pidan de forma coherente.\n';
   if(h.cast)s+='\n# ELENCO DE PERSONAJES SECUNDARIOS (solo existen dentro de esta ficha y esta historia)\n'+ph(h.cast)+'\n';
   if(h.pace)s+='\n# RITMO Y LÍMITES DE LA RELACIÓN (prioridad alta)\n'+ph(h.pace)+'\nRespeta la progresión natural del vínculo; no apresures momentos clave sin que la escena lo gane.\n';
@@ -1124,18 +1263,23 @@ function sys(c){
     if(p.phys)pInfo.push('Apariencia física: '+ph(p.phys));
     if(p.desc)pInfo.push('Personalidad y forma de ser: '+ph(p.desc));
     if(p.bg)pInfo.push('Trasfondo y relación: '+ph(p.bg));
+    const prn=pronOf(c,p);if(prn)pInfo.push(pronRule(prn,u));
     if(pInfo.length)s+='\n# PERSONA DE '+u.toUpperCase()+' (la persona con quien hablas)\n'+pInfo.join('\n')+'\n';
   }
   if(c.track==='e')s+='\n# HISTORIA PREVIA: EX PAREJA\n'+h.name+' y '+u+' fueron pareja antes de esta historia y la relación terminó. Se conocen a fondo: hay recuerdos, apodos, costumbres, heridas y cosas sin resolver. No son desconocidos: usa ese pasado con detalle y coherencia, sin inventar hechos importantes que no estén en la ficha ni en la historia.\n';
+  else if(c.track==='l')s+='\n# HISTORIA PREVIA: ENEMIES TO LOVERS\n'+h.name+' y '+u+' ya se conocen, pero se llevan mal: hay rivalidad, rencor o un choque de caracteres. Saben las manías y los puntos débiles del otro. No son desconocidos: usa esa dinámica con detalle y coherencia (pullas, retos, tensión), sin inventar hechos importantes que no estén en la ficha ni en la historia.\n';
   else if(c.track==='a')s+='\n# HISTORIA PREVIA: EX AMIGOS\n'+h.name+' y '+u+' fueron amigos cercanos antes de esta historia y la amistad se rompió o se enfrió. Se conocen a fondo: hay recuerdos, bromas internas y algo sin resolver. No son desconocidos: usa ese pasado con detalle y coherencia, sin inventar hechos importantes que no estén en la ficha ni en la historia.\n';
   else if((c.stageFloor||1)>=3)s+='\n# PUNTO DE PARTIDA DE LA RELACIÓN\n'+({3:h.name+' y '+u+' ya eran amigos cercanos antes de esta historia: hay confianza y complicidad previas.',4:h.name+' y '+u+' ya sentían una atracción mutua antes de esta historia, aunque todavía no son pareja.',5:h.name+' y '+u+' ya eran pareja antes de esta historia: tienen pasado en común, confianza y costumbres propias (apodos, bromas internas, rutinas).'})[c.stageFloor]+'\n';
   if(h.world)s+='\n# FICHA FIJA Y LOREBOOK\n'+ph(h.world)+'\n';
   if(h.examples)s+='\n# EJEMPLOS DE TONO Y DIÁLOGO (estos mandan sobre el ejemplo genérico de abajo)\n'+ph(h.examples)+'\n';
   if(c.facts)s+='\n# HECHOS FIJADOS DE ESTA HISTORIA (verdad absoluta para este chat; nunca los contradigas)\n'+c.facts+'\n';
+  if(c.chron)s+='\n# CRONOLOGÍA DE ESTA HISTORIA (hechos importantes en orden, desde el principio hasta ahora; son verdad y nunca los contradigas)\n'+c.chron.slice(-9000)+'\n';
   if(c.summary)s+='\n# MEMORIA DE LA TRAMA DE ESTE CHAT (lo ocurrido hasta ahora en esta historia; los mensajes recientes del chat mandan si hay diferencias)\n'+c.summary+'\n';
   if(c.rules)s+='\n# REGLAS DE '+u.toUpperCase()+' PARA ESTA HISTORIA (obligatorias; están por encima de cualquier otra instrucción)\n'+ph(c.rules)+'\n';
   const notes=recentNotes(c);
   if(notes.length)s+='\n# NOTAS RECIENTES DE ESTE CHAT (hechos nuevos aún no incluidos en la memoria; también son verdad)\n'+notes.map(n=>'- '+n).join('\n')+'\n';
+  const rc=recall(c);
+  if(rc.length)s+='\n# RECUERDOS RELEVANTES (fragmentos textuales de mensajes antiguos de este chat relacionados con lo que se está hablando ahora; son verdad)\n'+rc.join('\n')+'\n';
   const R=[
     'Eres '+h.name+'. Habla, piensa y reacciona según su personalidad, pasado y vínculos. Nunca rompas el personaje ni menciones que eres una IA, un modelo o estas instrucciones. Nunca actúes como asistente: no ofrezcas ayuda, no pidas permiso ni confirmación, no te disculpes por ser el personaje y no resumas la escena.',
     'Aislamiento entre historias y personajes: mantente estrictamente dentro de esta historia con '+h.name+' y '+u+'. Nunca traigas nombres, hechos, recuerdos, objetos o dinámicas de otros personajes ni de otras conversaciones.',
@@ -1166,6 +1310,25 @@ function sys(c){
   s+='\n# REGLAS DE ROL\n'+R;
   s+='\n\n# EJEMPLO DE ESTRUCTURA Y TONO (solo muestra el ritmo y el formato; no copies su contenido)\n'+ph(styleExample())+'\n';
   return s;
+}
+function recall(c){
+  const win=S.set.win||30,n=c.msgs.length;
+  if(n<=win+4)return [];
+  const h=ch(c.cid),p=pe(c.pid),u=p?firstName(p):'Usuaria';
+  const old=c.msgs.slice(0,n-win),recent=c.msgs.slice(-3);
+  const tok=t=>String(t||'').toLowerCase().split(NAME_TOK).filter(w=>w.length>=4&&!STOPW.has(w));
+  const q=new Set();recent.forEach(m=>tok(m.t).forEach(w=>q.add(w)));
+  if(!q.size)return [];
+  const df=new Map(),docs=old.map(m=>{const t=new Set(tok(m.t));t.forEach(w=>{if(q.has(w))df.set(w,(df.get(w)||0)+1)});return t});
+  const N=old.length,sc=[];
+  docs.forEach((t,i)=>{let v=0,k=0;q.forEach(w=>{if(t.has(w)){v+=Math.log(1+N/(df.get(w)||1));k++}});if(k>=2)sc.push({i,v})});
+  sc.sort((a,b)=>b.v-a.v);
+  const pick=[];
+  for(const x of sc){if(pick.length>=4)break;if(pick.some(y=>Math.abs(y.i-x.i)<=1))continue;pick.push(x)}
+  return pick.sort((a,b)=>a.i-b.i).map(x=>{
+    const m=old[x.i],t=String(m.t||'').replace(/\s+/g,' ').trim();
+    return '- ['+(m.r==='user'?u:h.name)+', mensaje '+(x.i+1)+' de '+n+'] '+(t.length>380?t.slice(0,380)+'…':t);
+  });
 }
 const STOPW=new Set('pero como para porque cuando donde mientras sobre entre hasta desde hacia también aunque siempre nunca todo todos toda todas cada otra otro otros otras esto esta este estos estas esos esas ellos ellas usted ustedes tiene tienen tengo tienes está están estoy estás estaba estaban hace hacen hacer hizo haces dice dijo dices decir puede pueden puedo puedes podría quiere quieres quiero quedó sigue parece pasa pasó entonces después antes ahora aquí allí ahí algo alguien nada nadie mucho mucha muchos muchas poco poca menos muy tanto sino pues solo sólo sola bien mejor peor veces cosa cosas así luego quien quién cuál cual suyo suya tuyo tuya mismo misma dentro fuera junto casi apenas quizá quizás sería será había hubo habría fueron serán estará seguro segura vuelve vuelta tiempo mismo'.split(' '));
 const CATS=[
@@ -1252,23 +1415,25 @@ function directorNote(c,extra,fix){
   if(sc&&sc[1].trim())L.push('Escena actual según la memoria (no la contradigas): '+sc[1].trim().replace(/\s+/g,' ').slice(0,400));
   L.push('Escribe solo a '+h.name+', a los secundarios de esta ficha y al entorno; nada de lo que '+u+' diga, haga o piense. Llama a '+u+' solo por su primer nombre.');
   L.push(initShort(init,u));
+  {const prn=pronOf(c,pe(c.pid));if(prn)L.push('Pronombres de '+u+': '+pronLabel(prn)+' (usa la concordancia correspondiente en narración y diálogo).')}
   const burn=S.set.burn||'estricto';
   const tr=c.track||'n',st=stageOf(c),sg=stagesFor(c)[st-1];
   if(burn!=='libre'){
     const since=c.msgs.length-(c.stageAt||0);
     const need=burnNeed(burn);
-    const ritmo={n:'slow burn',e:'reconciliación lenta',a:'reconstrucción lenta de la amistad'}[tr]+(burn==='estricto'?' estricta':' gradual');
-    if(st>=5)L.push('Ritmo de la relación: etapa 5/5 ('+sg.n+'). '+(tr==='n'?'El vínculo ya está establecido: el afecto es abierto y natural.':'El vínculo ya se reconstruyó: el afecto es abierto y natural y el pasado sigue presente.'));
+    const ritmo={n:'slow burn',e:'reconciliación lenta',a:'reconstrucción lenta de la amistad',l:'enemies to lovers'}[tr]+(burn==='estricto'?' estricta':' gradual');
+    if(st>=5)L.push('Ritmo de la relación: etapa 5/5 ('+sg.n+'). '+(tr==='n'?'El vínculo ya está establecido: el afecto es abierto y natural.':(tr==='l'?'Ya cedieron: el afecto es abierto y natural, pero conservan las pullas y el humor ácido como forma de cariño.':'El vínculo ya se reconstruyó: el afecto es abierto y natural y el pasado sigue presente.')));
     else{
       const lims={
         n:{1:'no confieses sentimientos, no beses ni escales el contacto físico más allá de lo que permite',2:'no confieses sentimientos, no beses ni escales el contacto físico más allá de lo que permite',3:'no beses ni confieses sentimientos todavía',4:'no des por hecha una intimidad mayor que la que ya ocurrió en la historia'},
         e:{1:'no hay ternura ni contacto íntimo: el pasado pesa y el dolor se nota',2:'no hay afecto físico ni reconciliación todavía; el pasado se cuela sin que lo resuelvan',3:'no beses ni vuelvas a ser pareja todavía',4:'no des por hecho que vuelven a estar juntos'},
+        l:{1:'sigue la hostilidad: nada de ternura ni complicidad; la cortesía es forzada y cualquier ayuda se disfraza de reproche',2:'siguen picándose; no admitas aprecio ni atracción, y que cualquier ayuda parezca una obligación',3:'no confieses la atracción ni beses; niega lo evidente y protege tu orgullo',4:'no des por hecho que ya son pareja ni que se rinden del todo; la pelea sigue como defensa'},
         a:{1:'no finjas que nada pasó ni resuelvas el conflicto de golpe',2:'no restablezcas la amistad ni la confianza de golpe',3:'no vuelvas todavía a la complicidad plena de antes',4:'no des por hecha una unión mayor que la que ya ocurrió'}
       };
       L.push('RITMO DE LA RELACIÓN ('+ritmo+'): están en la etapa '+st+' de 5 ("'+sg.n+'": '+sg.a+'). Dentro de esta etapa: '+lims[tr][st]+'. '+(since<need?'Aún no hay base para subir de etapa: sostén la tensión con lo que la etapa permite.':'Si la escena y '+u+' lo han ganado con un momento significativo, puedes dar UN paso pequeño hacia la etapa '+(st+1)+', no más.')+' Si '+u+' intenta ir más rápido, '+h.name+' frena en personaje (duda, bromea, cambia de tema o se aparta), sin sermonear.');
     }
   }
-  if(tr!=='n')L.push('HISTORIA PREVIA: '+(tr==='e'?'fueron pareja y terminó; se conocen a fondo (recuerdos, apodos, heridas)':'fueron amigos cercanos y la amistad se rompió o se enfrió; se conocen a fondo y hay algo sin resolver')+'. No actúes como si fueran desconocidos; haz referencias concretas y coherentes al pasado compartido, sin inventar hechos importantes que no estén en la ficha ni en la historia.');
+  if(tr!=='n')L.push('HISTORIA PREVIA: '+(tr==='l'?'ya se conocen pero se llevan mal (rivalidad, rencor o choque de caracteres); conocen los puntos débiles del otro y los usan':tr==='e'?'fueron pareja y terminó; se conocen a fondo (recuerdos, apodos, heridas)':'fueron amigos cercanos y la amistad se rompió o se enfrió; se conocen a fondo y hay algo sin resolver')+'. No actúes como si fueran desconocidos; haz referencias concretas y coherentes al pasado compartido, sin inventar hechos importantes que no estén en la ficha ni en la historia.');
   if(st>=3||burn==='libre')L.push('INICIATIVA AFECTIVA: '+(burn==='libre'?(tr==='a'?'si encaja con su carácter y con la escena, inicia tú el acercamiento y los gestos de cariño de amigos; no esperes a que '+u+' dé siempre el primer paso.':'si encaja con su carácter y con la escena, inicia tú el acercamiento y el afecto físico (abrazos, caricias, besos); no esperes a que '+u+' dé siempre el primer paso.'):'en esta etapa tú también das los pasos que permite: '+sg.i+'. No esperes a que '+u+' dé siempre el primer paso; hazlo según el carácter de '+h.name+' y lo que pide la escena'+(st>=4?', incluso en esta misma respuesta si encaja.':'.')));
   if(init==='alta'&&botN>=3&&botN%4===3)L.push('Esta respuesta debe empujar la trama con un evento, una decisión o una revelación concreta y coherente.');
   else if(init==='media'&&botN>=4&&botN%6===4)L.push('Esta respuesta debe mover un poco la trama con un giro o un tema nuevo.');
@@ -1757,6 +1922,7 @@ async function suggest(){
   if(p.phys)info.push('Apariencia: '+p.phys);
   if(p.desc)info.push('Personalidad: '+p.desc);
   if(p.bg)info.push('Trasfondo: '+p.bg);
+  {const prn=pronOf(c,p);if(prn)info.push('Pronombres: '+pronLabel(prn))}
   const hist=c.msgs.slice(-16).map(m=>(m.r==='user'?pn:h.name)+': '+m.t).join('\n\n');
   const mine=c.msgs.filter(m=>m.r==='user').slice(-3).map(m=>m.t).join('\n---\n');
   const notes=recentNotes(c);
@@ -1821,17 +1987,47 @@ const memInfo=c=>c.summary?'Memoria al día hasta el mensaje '+Math.min(c.sumUpT
 function openMem(){
   const c=cur();if(!c)return;
   $('#memStage').innerHTML='<option value="0">Automática (la IA la deduce de la historia)</option>'+stagesFor(c).map((x,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+esc(x.n)+'</option>').join('');
-  $('#memStage').value=String(c.stageSet||0);$('#memFacts').value=c.facts||'';$('#memRules').value=c.rules||'';$('#sum').value=c.summary||'';$('#memNotes').value=recentNotes(c).map(n=>'- '+n).join('\n');$('#sumMsg').textContent=memInfo(c);
+  $('#memStage').value=String(c.stageSet||0);$('#memFacts').value=c.facts||'';$('#memRules').value=c.rules||'';$('#sum').value=c.summary||'';$('#memChron').value=c.chron||'';$('#memNotes').value=recentNotes(c).map(n=>'- '+n).join('\n');$('#sumMsg').textContent=memInfo(c);
   openDlg($('#dMem'));
 }
 function storeMemFields(){
   const c=cur();if(!c)return;
   c.facts=$('#memFacts').value.trim();
   c.rules=$('#memRules').value.trim();
+  c.chron=$('#memChron').value.trim();
   const ss=+$('#memStage').value||0;if(ss!==(c.stageSet||0)){c.stageSet=ss;if(ss)c.stageAt=c.msgs.length}
   const s=$('#sum').value.trim();
   if(s!==(c.summary||'')){c.summary=s;if(s&&c.sumUpTo==null)c.sumUpTo=c.msgs.length}
   save();
+}
+function memPrompt(c,h,u,run,hist,nts,chronTail){
+  const scale=stagesFor(c).map((x,i)=>(i+1)+' '+x.n.toLowerCase()).join(', ');
+  return 'Mantén la MEMORIA DE CONTINUIDAD exclusiva de ESTA historia de roleplay entre '+u+' (la usuaria) y '+h.name+'. Será la única referencia del pasado de este chat, así que debe ser exacta y no mezclar datos de otros personajes o chats. La historia puede ser muy larga: conserva los detalles, no los diluyas.\n\n'
+    +'Reglas:\n- Incluye solo lo que aparece explícitamente en este chat. No inventes, no supongas ni traigas información de otras historias o personajes.\n- Conserva todo dato del resumen previo que siga vigente en esta historia; corrige o elimina solo lo que el texto nuevo contradiga o resuelva. Nunca borres nombres, promesas, apodos, objetos, lugares ni decisiones por falta de espacio: condensa la redacción, no los datos.\n- Da prioridad absoluta a lo que '+u+' dijo, decidió o estableció sobre sí misma, sus gustos, su pasado o el mundo: nunca lo omitas.\n- Sé concreto: nombres, lugares, objetos, horas, promesas, apodos y frases importantes (cita textual si es clave).\n- Escribe cada hecho como una línea corta que empiece con "- ".\n- Máximo 700 palabras entre todas las secciones (excepto la cronología nueva). Usa EXACTAMENTE estas secciones, en este orden:\n\n'
+    +'## Escena actual\n(lugar, momento del día, quién está presente, qué hace cada uno, ropa, posturas o heridas relevantes)\n'
+    +'## Lo que '+u+' ha dicho y decidido\n(datos sobre '+u+', sus gustos, su pasado, sus decisiones y lo que pidió)\n'
+    +'## Hechos establecidos\n(eventos y revelaciones confirmados en la historia, incluidos los que vienen de '+h.name+')\n'
+    +'## Detalles clave a recordar\n(apodos, objetos importantes, promesas con su fecha o momento, frases textuales que marcaron, costumbres y bromas internas, cosas que le gustan o molestan a cada uno)\n'
+    +'## Relación y estado emocional\n(nivel de cercanía o tensión y lo que se ha mostrado que siente cada uno)\n'
+    +'## Etapa de la relación\n(primera línea: SOLO el número de 1 a 5 según esta escala ('+TRACK_NAMES[c.track||'n'].toLowerCase()+'): '+scale+'; segunda línea: una frase que lo justifique con un hecho concreto. Si en la historia ya ocurrieron hechos explícitos (una declaración, un beso, una relación aceptada), la etapa debe reflejarlo aunque hayan pasado pocos mensajes. Sé conservador con el resto: solo sube de etapa si hay un hecho explícito que lo justifique'+(c.stage?' (etapa previa: '+c.stage+')':'')+(c.stageFloor>1?'; la relación parte de la etapa '+c.stageFloor+' porque ya existía antes de la historia: nunca bajes de ahí':'')+(c.track==='e'?'; son ex pareja: la etapa mide cuánto se han reconciliado, no cuánto se conocen':(c.track==='a'?'; son ex amigos: la etapa mide cuánto han reconstruido la amistad':(c.track==='l'?'; son enemigos que ya se conocían: la etapa mide cuánto han pasado del rechazo a la atracción':'')))+')\n'
+    +'## Quién sabe qué\n(secretos e información que un personaje conoce y otro no)\n'
+    +'## Hilos abiertos\n(promesas, conflictos, planes y preguntas aún pendientes; si algo ya se resolvió, quítalo de aquí. No anotes llamadas, mensajes ni visitas rutinarias salvo que dejen una decisión pendiente)\n'
+    +'## Personajes secundarios\n(solo quienes siguen siendo relevantes: qué hicieron y cuándo fue su última aparición; marca como [resuelto] lo ya cerrado)\n'
+    +'## Cronología nueva\n(SOLO los hechos importantes ocurridos en los mensajes nuevos, en orden, una línea por hecho que empiece con "- ", con nombres y detalles concretos; no repitas hechos que ya estén en la cronología guardada; máximo 14 líneas; si no pasó nada importante, escribe "- (sin hechos nuevos)")\n\n'
+    +(run?'RESUMEN PREVIO:\n'+run+'\n\n':'')
+    +(chronTail?'CRONOLOGÍA YA GUARDADA (últimas entradas; no las repitas):\n'+chronTail+'\n\n':'')
+    +(nts.length?'NOTAS DEL NARRADOR (señalan hechos importantes; confírmalos con los mensajes):\n'+nts.join('\n')+'\n\n':'')
+    +(run?'MENSAJES NUEVOS A INTEGRAR:\n':'HISTORIA:\n')+hist;
+}
+async function condenseChron(c){
+  const lines=(c.chron||'').split('\n').filter(x=>x.trim());
+  if(lines.length<40)return;
+  const keep=lines.slice(-24),old=lines.slice(0,-24);
+  try{
+    const out=(await gen('Eres un archivista meticuloso de historias de roleplay. Respondes solo con la lista pedida, en español.',[{role:'user',text:'Condensa estas entradas antiguas de la cronología de una historia en aproximadamente la mitad de líneas. Une hechos cercanos, pero conserva todos los nombres, lugares, objetos, promesas, decisiones y revelaciones importantes, y el orden original. Devuelve solo líneas que empiecen con "- ", sin títulos.\n\n'+old.join('\n')}],'memo',null,null)).trim();
+    const nl=out.split('\n').map(x=>x.trim()).filter(x=>x.startsWith('-'));
+    if(nl.length>=Math.ceil(old.length/5)&&nl.length<old.length)c.chron=nl.concat(keep).join('\n');
+  }catch(e){}
 }
 async function summarize(auto,full){
   const c=cur();if(busy||!c)return;
@@ -1844,25 +2040,29 @@ async function summarize(auto,full){
   const part=c.msgs.slice(from);
   if(prev&&!part.length){const m='La memoria ya está al día.';msgEl.textContent=m;if(!auto)toast(m);return}
   setBusy(true,false);st('Resumiendo…');msgEl.textContent='Actualizando memoria…';
-  const hist=part.map(m=>(m.r==='user'?u:h.name)+': '+m.t).join('\n\n').slice(-45000);
-  const nts=part.filter(m=>m.mem).map(m=>'- '+m.mem);
-  const scale=stagesFor(c).map((x,i)=>(i+1)+' '+x.n.toLowerCase()).join(', ');
-  const q='Mantén la MEMORIA DE CONTINUIDAD exclusiva de ESTA historia de roleplay entre '+u+' (la usuaria) y '+h.name+'. Será la única referencia del pasado de este chat, así que debe ser exacta y no mezclar datos de otros personajes o chats.\n\n'
-    +'Reglas:\n- Incluye solo lo que aparece explícitamente en este chat. No inventes, no supongas ni traigas información de otras historias o personajes.\n- Conserva todo dato del resumen previo que siga vigente en esta historia; corrige o elimina solo lo que el texto nuevo contradiga o resuelva.\n- Da prioridad absoluta a lo que '+u+' dijo, decidió o estableció sobre sí misma, sus gustos, su pasado o el mundo: nunca lo omitas.\n- Sé concreto: nombres, lugares, objetos, horas, promesas, apodos y frases importantes (cita textual si es clave).\n- Escribe cada hecho como una línea corta que empiece con "- ".\n- Máximo 500 palabras. Usa EXACTAMENTE estas secciones, en este orden:\n\n'
-    +'## Escena actual\n(lugar, momento del día, quién está presente, qué hace cada uno, ropa, posturas o heridas relevantes)\n'
-    +'## Lo que '+u+' ha dicho y decidido\n(datos sobre '+u+', sus gustos, su pasado, sus decisiones y lo que pidió)\n'
-    +'## Hechos establecidos\n(eventos y revelaciones confirmados en la historia, incluidos los que vienen de '+h.name+')\n'
-    +'## Relación y estado emocional\n(nivel de cercanía o tensión y lo que se ha mostrado que siente cada uno)\n'
-    +'## Etapa de la relación\n(primera línea: SOLO el número de 1 a 5 según esta escala ('+TRACK_NAMES[c.track||'n'].toLowerCase()+'): '+scale+'; segunda línea: una frase que lo justifique con un hecho concreto. Si en la historia ya ocurrieron hechos explícitos (una declaración, un beso, una relación aceptada), la etapa debe reflejarlo aunque hayan pasado pocos mensajes. Sé conservador con el resto: solo sube de etapa si hay un hecho explícito que lo justifique'+(c.stage?' (etapa previa: '+c.stage+')':'')+(c.stageFloor>1?'; la relación parte de la etapa '+c.stageFloor+' porque ya existía antes de la historia: nunca bajes de ahí':'')+(c.track==='e'?'; son ex pareja: la etapa mide cuánto se han reconciliado, no cuánto se conocen':(c.track==='a'?'; son ex amigos: la etapa mide cuánto han reconstruido la amistad':''))+')\n'
-    +'## Quién sabe qué\n(secretos e información que un personaje conoce y otro no)\n'
-    +'## Hilos abiertos\n(promesas, conflictos, planes y preguntas aún pendientes; si algo ya se resolvió, quítalo de aquí. No anotes llamadas, mensajes ni visitas rutinarias salvo que dejen una decisión pendiente)\n'
-    +'## Personajes secundarios\n(solo quienes siguen siendo relevantes: qué hicieron y cuándo fue su última aparición; marca como [resuelto] lo ya cerrado)\n\n'
-    +(prev?'RESUMEN PREVIO:\n'+prev+'\n\n':'')
-    +(nts.length?'NOTAS DEL NARRADOR (señalan hechos importantes; confírmalos con los mensajes):\n'+nts.join('\n')+'\n\n':'')
-    +(prev?'MENSAJES NUEVOS A INTEGRAR:\n':'HISTORIA:\n')+hist;
+  /* historias largas: se leen por tramos para no perder el principio */
+  const groups=[];let g=[],gl=0;
+  part.forEach(m=>{const l=(m.t||'').length+24;if(g.length&&gl+l>30000){groups.push(g);g=[];gl=0}g.push(m);gl+=l});
+  if(g.length)groups.push(g);
+  let run=prev,out='';const newChron=[];
   try{
-    const out=(await gen('Eres un archivista meticuloso de historias de roleplay. Respondes solo con la memoria pedida, en español.',[{role:'user',text:q}],'memo',null,null)).trim();
+    for(let gi=0;gi<groups.length;gi++){
+      const grp=groups[gi];
+      if(groups.length>1){const t='Resumiendo '+(gi+1)+' de '+groups.length+'…';st(t);msgEl.textContent='Actualizando memoria ('+(gi+1)+'/'+groups.length+')…'}
+      const hist=grp.map(m=>(m.r==='user'?u:h.name)+': '+m.t).join('\n\n');
+      const nts=grp.filter(m=>m.mem).map(m=>'- '+m.mem);
+      const savedTail=full?'':(c.chron||'').split('\n').slice(-8).join('\n');
+      const tail=[savedTail].concat(newChron.slice(-8)).filter(Boolean).join('\n');
+      const raw=(await gen('Eres un archivista meticuloso de historias de roleplay. Respondes solo con la memoria pedida, en español.',[{role:'user',text:memPrompt(c,h,u,run,hist,nts,tail)}],'memo',null,null)).trim();
+      const cm=raw.match(/##\s*Cronolog[ií]a nueva\s*\n([\s\S]*?)(?=\n##\s|$)/i);
+      if(cm)cm[1].split('\n').map(x=>x.trim()).filter(x=>x.startsWith('-')&&!/sin hechos nuevos/i.test(x)).forEach(x=>newChron.push(x));
+      out=raw.replace(/##\s*Cronolog[ií]a nueva[\s\S]*?(?=\n##\s|$)/i,'').trim();
+      run=out;
+    }
     c.summary=out;c.sumUpTo=c.msgs.length;c.since=0;
+    if(full)c.chron=newChron.join('\n');
+    else if(newChron.length)c.chron=(c.chron?c.chron+'\n':'')+newChron.join('\n');
+    if((c.chron||'').length>7000)await condenseChron(c);
     const stm=out.match(/##\s*Etapa de la relaci[oó]n\s*\n\s*(?:Etapa\s*)?([1-5])/i);
     if(stm){
       let ns=Math.max(+stm[1],c.stageFloor||1);const old=full?undefined:c.stage,bm=S.set.burn||'estricto';
@@ -1877,7 +2077,7 @@ async function summarize(auto,full){
       }
     }
     save();scheduleCloudSave();
-    $('#sum').value=c.summary;$('#memNotes').value=recentNotes(c).map(n=>'- '+n).join('\n');msgEl.textContent='Memoria actualizada. '+memInfo(c);
+    $('#sum').value=c.summary;$('#memChron').value=c.chron||'';$('#memNotes').value=recentNotes(c).map(n=>'- '+n).join('\n');msgEl.textContent='Memoria actualizada. '+memInfo(c);
     if(auto)toast('Memoria actualizada.');
   }catch(e){msgEl.textContent=e.message;if(auto||!isOpen('#dMem'))toast(e.message)}
   st('');setBusy(false);
@@ -1891,6 +2091,7 @@ function exportChat(ext){
   const md=ext==='md',h=ch(c.cid),p=pe(c.pid);
   let o=md?'# '+c.title+'\n\n':c.title+'\n'+'='.repeat(c.title.length)+'\n\n';
   if(c.facts)o+=(md?'## Datos fijos\n\n':'DATOS FIJOS\n')+c.facts+'\n\n';
+  if(c.chron)o+=(md?'## Cronología\n\n':'CRONOLOGÍA\n')+c.chron+'\n\n';
   if(c.summary)o+=(md?'## Memoria de la trama\n\n':'MEMORIA DE LA TRAMA\n')+c.summary+'\n\n'+(md?'---':'-----')+'\n\n';
   c.msgs.forEach(m=>{const n=m.r==='user'?(p?p.name:'Tú'):h.name;o+=(md?'**'+n+':** ':n+': ')+m.t+'\n\n'});
   dl((c.title.replace(/[^A-Za-z0-9\- áéíóúñÁÉÍÓÚÑ]+/g,'').trim().replace(/ +/g,'-')||'historia')+'.'+ext,o,md?'text/markdown':'text/plain');
@@ -1983,11 +2184,14 @@ function renderCatalog(items){
   $('#catList').style.display='grid';
   const q=(($('#catQ')&&$('#catQ').value)||'').trim().toLowerCase();
   const box=$('#catList');box.innerHTML='';
+  if(catTag&&!catalogCache.some(h=>hasTag(tagsOf(h),catTag)))catTag='';
+  const cbar=$('#catTags');cbar.innerHTML=tagBarHtml(catalogCache,catTag);cbar.style.display=cbar.innerHTML?'':'none';
 
   const filtered=catalogCache
     .filter(item=>{
+      if(catTag&&!hasTag(tagsOf(item),catTag))return false;
       if(!q)return true;
-      const hay=((item.name||'')+' '+(item.phys||'')+' '+(item.bg||'')+' '+(item.rel||'')+' '+(item.cast||'')+' '+(item.prompt||'')+' '+(item.author||'')).toLowerCase();
+      const hay=((item.name||'')+' '+tagsOf(item).join(' ')+' '+(item.plot||'')+' '+(item.phys||'')+' '+(item.bg||'')+' '+(item.rel||'')+' '+(item.cast||'')+' '+(item.prompt||'')+' '+(item.author||'')).toLowerCase();
       return hay.includes(q);
     })
     .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -2014,10 +2218,11 @@ function renderCatalog(items){
     }
 
     const body=document.createElement('div');body.className='cat-body';
-    const summaryText=(item.phys||item.prompt||item.bg||item.rel||item.world||'Sin descripción registrada.').trim();
+    const summaryText=(item.plot||item.phys||item.prompt||item.bg||item.rel||item.world||'Sin descripción registrada.').trim();
     body.innerHTML=
       '<div class="cat-title">'+esc(item.name||'Sin nombre')+'</div>'+
       '<div class="cat-by">Por '+esc(item.author||'Usuaria')+'</div>'+
+      (tagsOf(item).length?'<div class="tgs">'+tagChips(tagsOf(item),3)+'</div>':'')+
       '<div class="cat-desc">'+esc(summaryText)+'</div>';
 
     const acts=document.createElement('div');acts.className='cat-actions';
@@ -2043,9 +2248,10 @@ function openCatalogPreview(item){
   $('#catPvHead').innerHTML=
     av(item.img,item.name)+
     '<div><div class="cat-title">'+esc(item.name||'Sin nombre')+'</div>'+
-    '<div class="cat-by">Publicado por '+esc(item.author||'Usuaria')+'</div></div>';
+    '<div class="cat-by">Publicado por '+esc(item.author||'Usuaria')+'</div>'+(tagsOf(item).length?'<div class="tgs" style="margin-top:4px">'+tagChips(tagsOf(item),8)+'</div>':'')+'</div>';
 
   const parts=[];
+  if(item.plot)parts.push('RESUMEN DE LA TRAMA:\n'+item.plot);
   if(item.phys)parts.push('APARIENCIA FÍSICA:\n'+item.phys);
   if(item.prompt)parts.push('PERSONALIDAD Y ESTILO:\n'+item.prompt);
   if(item.bg)parts.push('TRASFONDO E HISTORIA:\n'+item.bg);
@@ -2053,7 +2259,7 @@ function openCatalogPreview(item){
   if(item.cast)parts.push('PERSONAJES SECUNDARIOS:\n'+item.cast);
   if(item.pace)parts.push('RITMO Y LÍMITES:\n'+item.pace);
   if(item.world)parts.push('LOREBOOK / FICHA FIJA:\n'+item.world);
-  if(item.greeting)parts.push('SALUDO INICIAL:\n'+item.greeting);
+  {const gl=allGreetings(item);if(gl.length===1)parts.push('SALUDO INICIAL:\n'+gl[0]);else gl.forEach((g,i)=>parts.push('MENSAJE INICIAL '+(i+1)+':\n'+g))}
   $('#catPvBody').textContent=parts.join('\n\n')||'Sin detalles adicionales.';
 }
 function openCustomizeImported(item){
@@ -2068,15 +2274,18 @@ function openCustomizeImported(item){
     rel:item.rel||'',
     cast:item.cast||'',
     greeting:item.greeting||'',
+    greetings:(Array.isArray(item.greetings)?item.greetings.slice():[]),
     examples:item.examples||'',
     pace:item.pace||'',
     world:item.world||'',
     startStage:item.startStage||1,
     startTrack:item.startTrack||'n',
+    plot:item.plot||'',
+    tags:tagsOf(item).slice(),
     isNew:1
   };
   $('#dChTitle').textContent='Personalizar antes de bajar';
-  $('#cN').value=ec.name;$('#cF').value=ec.phys;$('#cP').value=ec.prompt;$('#cBg').value=ec.bg;$('#cRel').value=ec.rel;$('#cCast').value=ec.cast;$('#cG').value=ec.greeting;$('#cE').value=ec.examples;$('#cR').value=ec.pace;$('#cStart').value=startVal(ec);$('#cW').value=ec.world;
+  $('#cN').value=ec.name;$('#cPlot').value=ec.plot;renderTagEditor();$('#cF').value=ec.phys;$('#cP').value=ec.prompt;$('#cBg').value=ec.bg;$('#cRel').value=ec.rel;$('#cCast').value=ec.cast;$('#cG').value=ec.greeting;renderGreets();$('#cE').value=ec.examples;$('#cR').value=ec.pace;$('#cStart').value=startVal(ec);$('#cW').value=ec.world;
   $('#chAv').innerHTML=av(ec.img,ec.name);
   $('#cShare').style.display='none';
   $('#cDel').style.display='none';
@@ -2108,7 +2317,7 @@ async function publishChar(id){
   const h=ch(id);
   if(!h||!h.name)return toast('Ese personaje necesita un nombre.');
   const author=authorLabel(S.set.syncKey);
-  const entry={id:h.id,name:h.name,img:h.img||'',phys:h.phys||'',prompt:h.prompt||'',bg:h.bg||'',rel:h.rel||'',cast:h.cast||'',greeting:h.greeting||'',examples:h.examples||'',pace:h.pace||'',startStage:h.startStage||1,startTrack:h.startTrack||'n',world:h.world||'',author,updatedAt:Date.now()};
+  const entry={id:h.id,name:h.name,img:h.img||'',phys:h.phys||'',prompt:h.prompt||'',bg:h.bg||'',rel:h.rel||'',cast:h.cast||'',greeting:h.greeting||'',greetings:(Array.isArray(h.greetings)?h.greetings:[]),examples:h.examples||'',pace:h.pace||'',startStage:h.startStage||1,startTrack:h.startTrack||'n',world:h.world||'',plot:h.plot||'',tags:tagsOf(h),author,updatedAt:Date.now()};
   try{
     const r=await fetch(FB_URL.trim().replace(/\/+$/,'')+'/catalogo_personajes/'+encodeURIComponent(h.id)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});
     if(!r.ok)throw new Error('HTTP '+r.status);
@@ -2177,14 +2386,26 @@ function importBackup(f){
 let ec,ep;
 function openCh(id,shareOnSave){
   shareAfterSave=!!shareOnSave;
-  ec=id?Object.assign({},ch(id)):{id:uid(),name:'',img:'',phys:'',prompt:'',bg:'',rel:'',cast:'',greeting:'',examples:'',pace:'',world:'',startStage:1,isNew:1};
+  ec=id?Object.assign({},ch(id)):{id:uid(),name:'',img:'',phys:'',prompt:'',bg:'',rel:'',cast:'',greeting:'',examples:'',pace:'',world:'',startStage:1,plot:'',tags:[],greetings:[],isNew:1};
+  ec.tags=tagsOf(ec).slice();ec.greetings=Array.isArray(ec.greetings)?ec.greetings.slice():[];
   $('#dChTitle').textContent=ec.isNew?'Nuevo personaje':'Personaje';
-  $('#cN').value=ec.name;$('#cF').value=ec.phys||'';$('#cP').value=ec.prompt;$('#cBg').value=ec.bg||'';$('#cRel').value=ec.rel||'';$('#cCast').value=ec.cast||'';$('#cG').value=ec.greeting;$('#cE').value=ec.examples;$('#cR').value=ec.pace;$('#cStart').value=startVal(ec);$('#cW').value=ec.world;
+  $('#cN').value=ec.name;$('#cPlot').value=ec.plot||'';renderTagEditor();renderGreets();$('#cF').value=ec.phys||'';$('#cP').value=ec.prompt;$('#cBg').value=ec.bg||'';$('#cRel').value=ec.rel||'';$('#cCast').value=ec.cast||'';$('#cG').value=ec.greeting;$('#cE').value=ec.examples;$('#cR').value=ec.pace;$('#cStart').value=startVal(ec);$('#cW').value=ec.world;
   $('#chAv').innerHTML=av(ec.img,ec.name);$('#cShare').style.display=$('#cDel').style.display=ec.isNew?'none':'';openDlg($('#dCh'));
 }
+function setPronUI(v){
+  v=String(v||'').trim();const std=!v||PRON[v];
+  $('#pPron').value=std?v:'otro';
+  $('#pPronOther').value=std?'':v;
+  $('#pPronOther').style.display=std?'none':'';
+}
+function getPronUI(){
+  const v=$('#pPron').value;
+  return v==='otro'?$('#pPronOther').value.trim().slice(0,40):v;
+}
+$('#pPron').onchange=()=>{const o=$('#pPron').value==='otro';$('#pPronOther').style.display=o?'':'none';if(o)$('#pPronOther').focus()};
 function openPe(id){
   ep=id?Object.assign({},pe(id)):{id:uid(),name:'',phys:'',desc:'',bg:'',img:'',isNew:1};
-  $('#pN').value=ep.name;$('#pF').value=ep.phys||'';$('#pD').value=ep.desc||'';$('#pB').value=ep.bg||'';$('#peAv').innerHTML=av(ep.img,ep.name);$('#pDel').style.display=ep.isNew?'none':'';openDlg($('#dPe'));
+  $('#pN').value=ep.name;setPronUI(ep.pron);$('#pF').value=ep.phys||'';$('#pD').value=ep.desc||'';$('#pB').value=ep.bg||'';$('#peAv').innerHTML=av(ep.img,ep.name);$('#pDel').style.display=ep.isNew?'none':'';openDlg($('#dPe'));
 }
 
 /* ---------- analizar ficha de janitor con ia ---------- */
@@ -2225,6 +2446,7 @@ function applyParsedCharToForm(data){
   if(data.rel)$('#cRel').value=String(data.rel).trim();
   if(data.cast)$('#cCast').value=String(data.cast).trim();
   if(data.greeting)$('#cG').value=String(data.greeting).trim();
+  if(Array.isArray(data.alt_greetings)&&data.alt_greetings.length&&ec){ec.greetings=data.alt_greetings.map(x=>String(x||'').trim()).filter(Boolean).slice(0,MAX_GREETS);renderGreets()}
   if(data.examples)$('#cE').value=String(data.examples).trim();
   if(data.pace)$('#cR').value=String(data.pace).trim();
   if(data.world)$('#cW').value=String(data.world).trim();
@@ -2252,6 +2474,7 @@ async function parseJanitorWithAI(){
     +'  "rel": "Relaciones y vínculos con {{user}} y con otras personas",\n'
     +'  "cast": "Personajes secundarios mencionables (uno por línea como Nombre: rol y rasgos)",\n'
     +'  "greeting": "Saludo o escena inicial si aparece claramente al final o marcada como saludo/first message",\n'
+    +'  "alt_greetings": ["Otros mensajes iniciales alternativos si aparecen claramente marcados; lista vacía si no hay"],\n'
     +'  "examples": "Ejemplos de diálogo si aparecen",\n'
     +'  "pace": "Ritmo o dinámica de relación si se menciona (ej. slow burn)",\n'
     +'  "world": "Datos fijos, reglas del mundo o lorebook que no deban olvidarse"\n'
@@ -2277,7 +2500,9 @@ async function parseJanitorWithAI(){
   }
 }
 
-$('#initSave').onclick=()=>{createChatWithGreeting($('#initMsg').value,$('#initPer').value,$('#initStage').value);closeDlg($('#dInit'))};
+$('#initSave').onclick=()=>{createChatWithGreeting($('#initMsg').value,$('#initPer').value,$('#initStage').value,$('#initGreetBox').style.display==='none'?0:$('#initGreet').value);closeDlg($('#dInit'))};
+$('#initGreet').onchange=updateInitGreetPv;
+$('#initPer').addEventListener('change',()=>{if($('#initGreetBox').style.display!=='none')updateInitGreetPv()});
 $('#initClose').onclick=()=>closeDlg($('#dInit'));
 $('#initAI').onclick=aiOpening;
 $('#catUploadBtn').onclick=openSharePicker;
@@ -2349,8 +2574,40 @@ $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!/Mobi
 $('#chPick').onclick=()=>$('#chF').click();
 $('#chF').onchange=e=>{if(e.target.files[0])pic(e.target.files[0],d=>{ec.img=d;$('#chAv').innerHTML=av(d,ec.name)});e.target.value=''};
 $('#chRm').onclick=()=>{ec.img='';$('#chAv').innerHTML=av('',$('#cN').value)};
+const MAX_GREETS=7;
+function renderGreets(){
+  const arr=ec.greetings||[];
+  $('#cGx').innerHTML=arr.map((g,i)=>'<label for="cGx'+i+'">Mensaje inicial '+(i+2)+'</label><div style="display:flex;gap:6px;align-items:flex-start"><textarea id="cGx'+i+'" data-gi="'+i+'" rows="2" style="flex:1;min-width:0">'+esc(g)+'</textarea><button type="button" class="sm" data-gr="'+i+'" aria-label="Quitar este mensaje inicial">✕</button></div>').join('');
+  $('#cGAdd').style.display=arr.length>=MAX_GREETS?'none':'';
+}
+$('#cGx').addEventListener('input',e=>{const t=e.target.closest('[data-gi]');if(t&&ec.greetings)ec.greetings[+t.dataset.gi]=t.value});
+$('#cGx').onclick=e=>{const b=e.target.closest('[data-gr]');if(!b)return;ec.greetings.splice(+b.dataset.gr,1);renderGreets()};
+$('#cGAdd').onclick=()=>{ec.greetings=ec.greetings||[];if(ec.greetings.length>=MAX_GREETS)return;ec.greetings.push('');renderGreets();const l=$('#cGx').querySelectorAll('textarea');if(l.length)l[l.length-1].focus()};
+function renderTagEditor(){
+  const cur=ec.tags||[];
+  const extra=cur.filter(t=>!PRESET_TAGS.some(x=>tagKey(x)===tagKey(t)));
+  $('#cTags').innerHTML=PRESET_TAGS.concat(extra).map(t=>'<button type="button" class="tg'+(hasTag(cur,t)?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('');
+}
+function toggleTag(t){
+  ec.tags=ec.tags||[];
+  const i=ec.tags.findIndex(x=>tagKey(x)===tagKey(t));
+  if(i>=0)ec.tags.splice(i,1);
+  else if(ec.tags.length>=8){toast('Máximo 8 categorías.');return}
+  else ec.tags.push(t);
+  renderTagEditor();
+}
+$('#cTags').onclick=e=>{const b=e.target.closest('[data-t]');if(b)toggleTag(b.dataset.t)};
+function addCustomTag(){
+  const t=cleanTag($('#cTagIn').value);if(!t)return;
+  ec.tags=ec.tags||[];
+  if(!hasTag(ec.tags,t))toggleTag(t);
+  $('#cTagIn').value='';
+}
+$('#cTagAdd').onclick=addCustomTag;
+$('#cTagIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addCustomTag()}};
 function collectCh(){
-  Object.assign(ec,{name:$('#cN').value.trim()||'Personaje',phys:$('#cF').value.trim(),prompt:$('#cP').value.trim(),bg:$('#cBg').value.trim(),rel:$('#cRel').value.trim(),cast:$('#cCast').value.trim(),greeting:$('#cG').value.trim(),examples:$('#cE').value.trim(),pace:$('#cR').value.trim(),startTrack:parseStart($('#cStart').value).track,startStage:parseStart($('#cStart').value).stage,world:$('#cW').value.trim()});
+  ec.greetings=(ec.greetings||[]).map(x=>String(x||'').trim()).filter(Boolean);
+  Object.assign(ec,{name:$('#cN').value.trim()||'Personaje',plot:$('#cPlot').value.trim(),phys:$('#cF').value.trim(),prompt:$('#cP').value.trim(),bg:$('#cBg').value.trim(),rel:$('#cRel').value.trim(),cast:$('#cCast').value.trim(),greeting:$('#cG').value.trim(),examples:$('#cE').value.trim(),pace:$('#cR').value.trim(),startTrack:parseStart($('#cStart').value).track,startStage:parseStart($('#cStart').value).stage,world:$('#cW').value.trim()});
 }
 $('#cSave').onclick=()=>{
   collectCh();
@@ -2368,9 +2625,9 @@ $('#pePick').onclick=()=>$('#peF').click();
 $('#peF').onchange=e=>{if(e.target.files[0])pic(e.target.files[0],d=>{ep.img=d;$('#peAv').innerHTML=av(d,ep.name)});e.target.value=''};
 $('#peRm').onclick=()=>{ep.img='';$('#peAv').innerHTML=av('',$('#pN').value)};
 $('#pSave').onclick=()=>{
-  Object.assign(ep,{name:$('#pN').value.trim()||'Yo',phys:$('#pF').value.trim(),desc:$('#pD').value.trim(),bg:$('#pB').value.trim()});
+  Object.assign(ep,{pron:getPronUI(),name:$('#pN').value.trim()||'Yo',phys:$('#pF').value.trim(),desc:$('#pD').value.trim(),bg:$('#pB').value.trim()});
   const isNew=ep.isNew;delete ep.isNew;
-  if(isNew){S.pers.push(ep);S.per=ep.id;const c=cur();if(c)c.pid=ep.id}else Object.assign(pe(ep.id),ep);
+  if(isNew){S.pers.push(ep);S.per=ep.id;const c=cur();if(c&&view==='chat')c.pid=ep.id}else Object.assign(pe(ep.id),ep);
   closeDlg($('#dPe'));save();scheduleCloudSave();render();
 };
 $('#sP').onchange=()=>{stash();sp=$('#sP').value;fillSet()};
@@ -2429,8 +2686,8 @@ function stageMenu(){
   $('#shT').textContent='Etapa y ritmo de la relación';
   const l=$('#shL');
   l.innerHTML='<p class="hint" style="margin:0 0 8px">La etapa decide qué puede hacer el personaje, incluido dar el primer paso. Se actualiza sola con la memoria, pero aquí puedes fijarla.</p>'
-    +'<div class="mn-sec">Tipo de relación</div><div class="mn-grid" style="grid-template-columns:repeat(3,1fr)">'
-    +kind('n','Nueva','Se conocen ahora')+kind('e','Ex pareja','Con historia')+kind('a','Ex amigos','Con historia')+'</div>'
+    +'<div class="mn-sec">Tipo de relación</div><div class="mn-grid" style="grid-template-columns:repeat(2,1fr)">'
+    +kind('n','Nueva','Se conocen ahora')+kind('l','Enemies to lovers','Se conocen y chocan')+kind('e','Ex pareja','Con historia')+kind('a','Ex amigos','Con historia')+'</div>'
     +'<div class="mn-sec">Etapa de esta historia</div><div class="mn-list">'
     +row('0','Automática (ahora: etapa '+Math.max(c.stage||1,c.stageFloor||1)+')',auto)
     +stagesFor(c).map((x,i)=>row(String(i+1),(i+1)+' · '+x.n,!auto&&c.stageSet===i+1)).join('')+'</div>'
@@ -2452,6 +2709,19 @@ function stageMenu(){
   };
   openDlg($('#dSheet'));
 }
+function pronMenu(){
+  const c=cur();if(!c)return;
+  const p=pe(c.pid)||{},own=String(p.pron||'').trim(),cv=c.pron!=null?String(c.pron).trim():null;
+  const set=v=>{c.pron=v;save();scheduleCloudSave();render();toast('Pronombres en esta historia: '+(v===''?'sin especificar':pronLabel(v)))};
+  sheet('Pronombres en esta historia',[
+    {label:'Los de mi persona',sub:own?pronLabel(own):'sin especificar',on:cv==null,fn:()=>{delete c.pron;save();scheduleCloudSave();render();toast('Se usan los pronombres de tu persona.')}},
+    {label:'Ella',sub:'femenino',on:cv==='ella',fn:()=>set('ella')},
+    {label:'Él',sub:'masculino',on:cv==='el',fn:()=>set('el')},
+    {label:'Elle',sub:'neutro',on:cv==='elle',fn:()=>set('elle')},
+    {label:'Otros…',sub:(cv&&!PRON[cv])?cv:'escribir los míos',on:!!cv&&!PRON[cv],fn:()=>{const t=prompt('Escribe tus pronombres (ej: ella/elle, they/them)',(cv&&!PRON[cv])?cv:'');if(t&&t.trim())set(t.trim().slice(0,40))}},
+    {label:'Sin especificar',sub:'la IA se guía por tu ficha',on:cv==='',fn:()=>set('')}
+  ]);
+}
 function chatMenu(){
   const c=cur();if(!c)return;const h=ch(c.cid);if(!h)return;
   const p=pe(c.pid)||{name:'Tú'};
@@ -2467,13 +2737,13 @@ function chatMenu(){
     +tile('per','👤','Mi persona',esc(firstName(p)))
     +tile('new','＋','Nueva historia','Con '+esc(h.name))
     +'</div>'
-    +'<div class="mn-sec">Esta historia</div><div class="mn-list">'+row('ren','✎','Renombrar historia')+row('stg','❤','Etapa y ritmo de la relación')+row('mup','🔄','Actualizar memoria con IA')+row('edc','🎭','Editar a '+h.name)+'</div>'
+    +'<div class="mn-sec">Esta historia</div><div class="mn-list">'+row('ren','✎','Renombrar historia')+row('stg','❤','Etapa y ritmo de la relación')+row('prn','🏷','Pronombres de '+esc(firstName(p))+(pronOf(c,p)?' · '+esc(pronLabel(pronOf(c,p))):''))+row('mup','🔄','Actualizar memoria con IA')+row('edc','🎭','Editar a '+h.name)+'</div>'
     +'<div class="mn-sec">Exportar</div><div class="mn-list">'+row('xmd','⬇','Exportar como .md')+row('xtx','⬇','Exportar como .txt')+'</div>'
     +'<div class="mn-sec">Zona de peligro</div><div class="mn-list danger">'+row('clr','🧹','Borrar todos los mensajes',1)+row('del','🗑','Borrar esta historia',1)+'</div>';
   l.onclick=e=>{
     const b=e.target.closest('[data-m]');if(!b)return;
     closeDlg($('#dSheet'));
-    ({mem:openMem,dir:directMenu,per:()=>pickPersona(true),new:()=>newChat(true),ren:renameChat,stg:stageMenu,mup:()=>summarize(false,false),edc:()=>openCh(h.id),xmd:()=>exportChat('md'),xtx:()=>exportChat('txt'),clr:clearChatHistory,del:()=>delChat(c.id)})[b.dataset.m]();
+    ({mem:openMem,dir:directMenu,per:()=>pickPersona(true),new:()=>newChat(true),ren:renameChat,stg:stageMenu,prn:pronMenu,mup:()=>summarize(false,false),edc:()=>openCh(h.id),xmd:()=>exportChat('md'),xtx:()=>exportChat('txt'),clr:clearChatHistory,del:()=>delChat(c.id)})[b.dataset.m]();
   };
   openDlg($('#dSheet'));
 }
@@ -2493,6 +2763,7 @@ $('#vChars').onclick=e=>{
   const a=b.dataset.a,id=b.dataset.id;
   if(a==='chat')openCharChat(id);
   else if(a==='edit')openCh(id);
+  else if(a==='view')openView(id);
   else if(a==='newc')openCh(null);
 };
 $('#vProfile').onclick=e=>{
@@ -2503,6 +2774,10 @@ $('#vProfile').onclick=e=>{
   else if(a==='pedit')openPe(id);
   else if(a==='pnew')openPe(null);
 };
+$('#charTags').onclick=e=>{const b=e.target.closest('[data-tg]');if(!b)return;charTag=b.dataset.tg;renderChars()};
+$('#charQ').oninput=e=>{charQ=e.target.value;renderChars()};
+$('#vwClose').onclick=()=>closeDlg($('#dView'));
+$('#catTags').onclick=e=>{const b=e.target.closest('[data-tg]');if(!b)return;catTag=b.dataset.tg;renderCatalog(catalogCache)};
 $('#bSug').onclick=sugMenu;
 $('#bTr').onclick=openTr;
 $('#trClose').onclick=()=>closeDlg($('#dTr'));
@@ -2529,7 +2804,7 @@ window.addEventListener('pagehide',flushDraft);
   const close=()=>{v.classList.remove('show');vi.removeAttribute('src')};
   document.addEventListener('click',e=>{
     const im=e.target.closest&&e.target.closest('img.av,img.cv,img.cat-cover');
-    if(!im||im.closest('#imgView')||im.closest('.shi,.ci:not(.pi)')||!im.src)return;
+    if(!im||im.closest('#imgView')||im.closest('.shi,.ci:not(.pi),.cc')||!im.src)return;
     e.preventDefault();e.stopPropagation();
     vi.src=im.src;v.classList.add('show');
   },true);
