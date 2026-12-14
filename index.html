@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>KORA</title>
+<title>Kora</title>
+<meta name="theme-color" content="#090d16">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kora">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#090d16;--panel:#0f1523;--p2:#151c2e;--line:#222c44;--tx:#e4e8f1;--mut:#8591ab;--ac:#f49ac1;--ac2:#2b1826;--ac3:#f7b9d4;--acx:#260c18;color-scheme:dark}
 :root[data-tema=morado]{--ac:#b79cf5;--ac2:#231b3a;--ac3:#cfbcfa;--acx:#1b1033}
@@ -476,7 +484,7 @@ img.av,img.cv,img.cat-cover{cursor:zoom-in}
 
 <div class="ov" id="dQuick" role="dialog" aria-modal="true">
   <div class="box">
-    <h2>Acceso rápido a MI IA</h2>
+    <h2>Acceso rápido a Kora</h2>
     <p class="hint">Ingresa tu clave de perfil y tu API key para empezar.</p>
     <label for="qKey">Clave de perfil</label>
     <input id="qKey" type="password" autocomplete="off" placeholder="Ej: clave de acceso">
@@ -2815,6 +2823,11 @@ boot();
 go('chats');
 syncComposer();
 if(!S.set.keys[S.set.prov]||!S.set.syncKey)openQuick();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
 </script>
 </body>
 </html>
