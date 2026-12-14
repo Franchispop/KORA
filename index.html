@@ -38,9 +38,9 @@ a{color:var(--ac)}
 /* ---------- pantallas y móvil ---------- */
 .view{display:none;position:fixed;inset:0;flex-direction:column;background:var(--bg)}
 .view.on{display:flex}
-.vh{display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
+.vh{display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:calc(12px + var(--sat)) 12px 8px}
 .vh h1{margin:0;flex:1;font-size:22px;font-weight:800;letter-spacing:-.3px}
-.vb{flex:1;overflow:auto;padding:4px 12px calc(98px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.vb{flex:1;overflow:auto;padding:4px 12px calc(98px + var(--sab));-webkit-overflow-scrolling:touch}
 .wrap{max-width:640px;margin:0 auto}
 .sm{min-height:36px;padding:6px 11px;font-size:13px;border-radius:10px}
 .empty{text-align:center;color:var(--mut);padding:44px 16px}
@@ -48,7 +48,7 @@ a{color:var(--ac)}
 .chip{display:inline-block;background:var(--ac2);color:var(--ac3);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;white-space:nowrap}
 
 /* ---------- barra flotante móvil ---------- */
-#nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(420px,calc(100vw - 16px));display:flex;gap:2px;padding:5px;background:rgba(15,21,35,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.55);z-index:20}
+#nav{position:fixed;left:50%;bottom:calc(10px + var(--sab));transform:translateX(-50%);width:min(420px,calc(100vw - 16px));display:flex;gap:2px;padding:5px;background:rgba(15,21,35,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.55);z-index:20}
 #nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:4px 2px;border:0;background:none;color:var(--mut);border-radius:16px;font-size:10px;font-weight:600}
 #nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nav button.on{background:var(--ac2);color:var(--ac)}
@@ -141,7 +141,7 @@ details.acc[open]>summary{border-bottom:1px solid var(--line);background:rgba(25
 .janitor-btn svg{width:18px;height:18px;flex:none}
 
 /* ---------- chat ---------- */
-#vChat header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+#vChat header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + var(--sat));border-bottom:1px solid var(--line);background:var(--panel)}
 .ib{display:grid;place-items:center;min-width:38px;width:38px;height:38px;min-height:38px;padding:0;border-radius:11px;font-size:18px;flex:none}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #hav{flex:none;display:flex}
@@ -174,7 +174,7 @@ details.acc[open]>summary{border-bottom:1px solid var(--line);background:rgba(25
 .tl .alt{font-size:11.5px;color:var(--mut)}
 .err{background:#2a1418;border:1px solid #5b2a31;color:#f0b4b4;padding:9px 12px;border-radius:12px;font-size:13px}
 
-#comp{border-top:1px solid var(--line);background:var(--panel);padding:6px 10px calc(7px + env(safe-area-inset-bottom,0px))}
+#comp{border-top:1px solid var(--line);background:var(--panel);padding:6px 10px calc(7px + var(--sab))}
 .c{max-width:640px;margin:0 auto}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
 .acts button{width:100%;min-width:0;height:34px;min-height:34px;padding:0 4px;border-radius:11px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4px}
@@ -202,7 +202,7 @@ h2{margin:0 0 4px;font-size:17px}
 .pr{display:flex;gap:10px;align-items:center;margin-top:8px}
 .pr .av{width:56px;height:56px;font-size:22px}
 .ov.sheet{align-items:flex-end;padding:0}
-.ov.sheet .box{width:min(560px,100vw);border-radius:20px 20px 0 0;max-height:80dvh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.ov.sheet .box{width:min(560px,100vw);border-radius:20px 20px 0 0;max-height:80dvh;padding-bottom:calc(14px + var(--sab))}
 .shl{display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .shi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:48px;border-radius:12px;padding:8px 11px}
 .shi.on{background:var(--ac2);border-color:var(--ac)}
@@ -274,27 +274,27 @@ h2{margin:0 0 4px;font-size:17px}
 #imgView{display:none;position:fixed;inset:0;z-index:70;background:rgba(3,5,10,.9);align-items:center;justify-content:center;padding:16px;cursor:zoom-out;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #imgView.show{display:flex}
 #imgView img{width:min(92vw,86dvh,560px);height:min(92vw,86dvh,560px);object-fit:cover;border-radius:20px;box-shadow:0 12px 48px rgba(0,0,0,.6);border:1px solid var(--line)}
-#imgView .nm{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mut);font-size:12.5px}
+#imgView .nm{position:absolute;left:0;right:0;bottom:calc(18px + var(--sab));text-align:center;color:var(--mut);font-size:12.5px}
 img.av,img.cv,img.cat-cover{cursor:zoom-in}
 </style>
 <style>
-/* iPhone (app instalada): a veces el área visible mide menos que la pantalla y queda una franja vacía abajo.
-   --gap se calcula en vivo y estira las pantallas y la barra para cubrirla. En el resto de los equipos vale 0. */
-.view{bottom:calc(-1 * var(--gap,0px))}
-#nav{bottom:calc(10px + env(safe-area-inset-bottom,0px) - var(--gap,0px))}
+:root{--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
+/* iPhone, app instalada: se baja un poco el contenido de arriba para que no quede bajo el desenfoque de la barra de estado */
+html.ios{--sat:calc(env(safe-area-inset-top,0px) + 16px)}
+/* iPhone con franja inferior reservada por el sistema: abajo ya no hace falta margen extra */
+html.gap{--sab:0px}
+html{background:#090d16}
 </style>
 <script>
 (function(){
   var r=document.documentElement;
   function fix(){
-    var g=0;
     try{
-      if(navigator.standalone===true&&matchMedia('(orientation:portrait)').matches){
-        var d=screen.height-window.innerHeight;
-        if(d>20&&d<90)g=d;
-      }
+      var st=navigator.standalone===true;
+      r.classList.toggle('ios',st);
+      var d=screen.height-window.innerHeight;
+      r.classList.toggle('gap',st&&matchMedia('(orientation:portrait)').matches&&d>20&&d<90);
     }catch(e){}
-    r.style.setProperty('--gap',g+'px');
   }
   fix();
   window.addEventListener('resize',fix);
