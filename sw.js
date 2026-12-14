@@ -1,10 +1,10 @@
 /* Service worker de Kora: abre rápido y funciona sin conexión.
    Solo guarda archivos de la propia app; las llamadas a la IA y a Firebase nunca se cachean. */
-const CACHE = 'kora-v1';
-const ARCHIVOS = ['./','./index.html','./manifest.json','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
+const CACHE = 'kora-v2';
+const ARCHIVOS = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ARCHIVOS.map(a => c.add(a).catch(() => {})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
