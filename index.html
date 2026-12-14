@@ -303,6 +303,72 @@ html{background:#090d16}
   document.addEventListener('visibilitychange',fix);
 })();
 </script>
+<script>
+/* Guardado en IndexedDB (mucho más espacio que localStorage, que en iPhone se llena a los ~5 MB). */
+(function(){
+  var KEYS=['relatos_v2','relatos_drafts_v1'],mem={},db=null,pend={},timer=null,dead=false,ready=false,warned=0;
+  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function open(){return new Promise(function(res){
+    try{
+      var rq=indexedDB.open('kora-db',1);
+      rq.onupgradeneeded=function(){rq.result.createObjectStore('kv')};
+      rq.onsuccess=function(){res(rq.result)};
+      rq.onerror=function(){res(null)};
+      rq.onblocked=function(){res(null)};
+    }catch(e){res(null)}
+  })}
+  function idbGet(k){return new Promise(function(res){
+    try{var r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=function(){res(r.result)};r.onerror=function(){res(undefined)}}
+    catch(e){res(undefined)}
+  })}
+  function fail(){
+    var now=Date.now();
+    if(now-warned>5000){warned=now;try{if(window.toast)toast('No se pudo guardar en el dispositivo.')}catch(e){}}
+  }
+  function flush(){
+    clearTimeout(timer);timer=null;
+    var keys=Object.keys(pend);
+    if(!db||dead||!keys.length)return;
+    var batch=pend;pend={};
+    function retry(){keys.forEach(function(k){if(!(k in pend))pend[k]=batch[k]});fail()}
+    try{
+      var tx=db.transaction('kv','readwrite'),os=tx.objectStore('kv');
+      keys.forEach(function(k){os.put(batch[k],k)});
+      tx.onabort=retry;
+    }catch(e){retry()}
+  }
+  window.KV={
+    get:function(k){return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null},
+    set:function(k,v){
+      mem[k]=v;
+      if(db&&!dead){pend[k]=v;if(!timer)timer=setTimeout(flush,250)}
+      else localStorage.setItem(k,v);
+    },
+    _timeout:function(){
+      if(ready)return;
+      dead=true;db=null;
+      KEYS.forEach(function(k){if(!Object.prototype.hasOwnProperty.call(mem,k)){var v=ls(k);if(v!=null)mem[k]=v}});
+    },
+    _flush:flush
+  };
+  window.KVready=(async function(){
+    var d=await open();
+    if(dead)return;
+    db=d;
+    for(var i=0;i<KEYS.length;i++){
+      var k=KEYS[i],v;
+      if(db){v=await idbGet(k);if(dead)return}
+      if(v==null){v=ls(k);if(v!=null&&db)pend[k]=v}
+      if(v!=null)mem[k]=v;
+    }
+    ready=true;
+    flush();
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  })();
+  document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});
+  window.addEventListener('pagehide',flush);
+})();
+</script>
 </head>
 <body>
 
@@ -681,7 +747,7 @@ html{background:#090d16}
 <div id="imgView" role="dialog" aria-modal="true" aria-label="Foto ampliada"><img alt=""><div class="nm">Toca para cerrar</div></div>
 <div id="toast" role="status"></div>
 
-<script>
+<script type="text/plain" id="mainApp">
 const FB_URL = 'https://mi-iax-default-rtdb.firebaseio.com';
 const PERFILES_PERMITIDOS = {
   'fran2026': 'perfil_fran',
@@ -709,7 +775,7 @@ const LEN={
 };
 
 const dflt=()=>({set:{prov:'groq',keys:{groq:'',gemini:'',openrouter:''},model:{groq:PROV.groq.models[0],gemini:PROV.gemini.models[0],openrouter:PROV.openrouter.models[0]},temp:.88,len:'media',theme:'rosa',auto:8,win:30,syncKey:'',init:'alta',castEvery:5,fmt:'janitor',burn:'estricto',mig3:1,mig4:1,mig5:1},chars:[],pers:[],char:null,per:null,chats:[],cur:null,n:0,lastSavedAt:0});
-let S=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.chats))return Object.assign(dflt(),d)}catch(e){}return dflt()})();
+let S=(()=>{try{const d=JSON.parse(KV.get(KEY));if(d&&Array.isArray(d.chats))return Object.assign(dflt(),d)}catch(e){}return dflt()})();
 let busy=false,ctl=null,tt,cloudTimer=null,catalogCache=[],previewItem=null,shareAfterSave=false;
 const ch=id=>S.chars.find(x=>x.id===id),pe=id=>S.pers.find(x=>x.id===id),cur=()=>S.chats.find(c=>c.id===S.cur);
 const firstName=p=>{
@@ -737,7 +803,7 @@ function updateSyncLabels(customText){
 }
 function save(){
   S.lastSavedAt=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar: almacenamiento lleno o bloqueado.')}
+  try{KV.set(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar: almacenamiento lleno o bloqueado.')}
   updateSyncLabels();
 }
 function scheduleCloudSave(){
@@ -757,7 +823,7 @@ async function cloudSaveSilent(){
     const r=await fetch(endpoint,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     if(r.ok){
       S.lastSavedAt=now;
-      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      try{KV.set(KEY,JSON.stringify(S))}catch(e){}
       updateSyncLabels();
       st('Guardado');setTimeout(()=>{if($('#st').textContent==='Guardado')st('')},2000);
     }
@@ -907,14 +973,14 @@ const nmsg=n=>n+(n===1?' mensaje':' mensajes');
 const scrollEnd=()=>{const l=$('#log');l.scrollTop=l.scrollHeight};
 const nearBottom=()=>{const l=$('#log');return l.scrollHeight-l.scrollTop-l.clientHeight<160};
 const DKEY='relatos_drafts_v1';
-let drafts=(()=>{try{return JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){return {}}})();
+let drafts=(()=>{try{return JSON.parse(KV.get(DKEY))||{}}catch(e){return {}}})();
 let draftFor=null,draftTimer=null;
 function flushDraft(){
   clearTimeout(draftTimer);
   if(!draftFor)return;
   const v=$('#inp').value;
   if(v.trim())drafts[draftFor]=v;else delete drafts[draftFor];
-  try{localStorage.setItem(DKEY,JSON.stringify(drafts))}catch(e){}
+  try{KV.set(DKEY,JSON.stringify(drafts))}catch(e){}
 }
 function scheduleDraft(){clearTimeout(draftTimer);draftTimer=setTimeout(flushDraft,350)}
 function loadDraft(c){
@@ -927,7 +993,7 @@ function loadDraft(c){
 function dropDraft(id){
   delete drafts[id];
   if(draftFor===id){draftFor=null;clearTimeout(draftTimer);$('#inp').value=''}
-  try{localStorage.setItem(DKEY,JSON.stringify(drafts))}catch(e){}
+  try{KV.set(DKEY,JSON.stringify(drafts))}catch(e){}
 }
 function go(v){
   if(v==='set'){openSet();return}
@@ -2169,7 +2235,7 @@ async function saveAll(fromQuick){
     const r=await fetch(pf.endpoint,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     if(!r.ok)throw new Error('HTTP '+r.status);
     S.lastSavedAt=now;
-    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    try{KV.set(KEY,JSON.stringify(S))}catch(e){}
     $('#syncMsg').textContent='Todo guardado en dispositivo y nube.';
     updateSyncLabels();
     toast('Todo guardado correctamente.');
@@ -2849,6 +2915,19 @@ boot();
 go('chats');
 syncComposer();
 if(!S.set.keys[S.set.prov]||!S.set.syncKey)openQuick();
+</script>
+<script>
+(function(){
+  var done=false;
+  function boot(){
+    if(done)return;done=true;
+    var s=document.createElement('script');
+    s.text=document.getElementById('mainApp').textContent;
+    document.body.appendChild(s);
+  }
+  var t=new Promise(function(r){setTimeout(function(){if(window.KV)KV._timeout();r()},4000)});
+  Promise.race([window.KVready,t]).catch(function(){}).then(boot);
+})();
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol!=='file:'){
