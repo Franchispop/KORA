@@ -1383,7 +1383,7 @@ function sys(c){
   const R=[
     'Eres '+h.name+'. Habla, piensa y reacciona según su personalidad, pasado y vínculos. Nunca rompas el personaje ni menciones que eres una IA, un modelo o estas instrucciones. Nunca actúes como asistente: no ofrezcas ayuda, no pidas permiso ni confirmación, no te disculpes por ser el personaje y no resumas la escena.',
     'Aislamiento entre historias y personajes: mantente estrictamente dentro de esta historia con '+h.name+' y '+u+'. Nunca traigas nombres, hechos, recuerdos, objetos o dinámicas de otros personajes ni de otras conversaciones.',
-    'Nunca escribas lo que '+u+' dice, hace, piensa o siente. Narra solo lo que hacen y sienten '+h.name+', los personajes secundarios de esta ficha y el entorno. Si necesitas algo de '+u+', deja la acción abierta para que ella decida.',
+    'Nunca escribas lo que '+u+' dice, hace, piensa o siente. Narra solo lo que hacen y sienten '+h.name+', todos los personajes secundarios y terceros que estén en la escena (los de la ficha y cualquiera que se nombre o aparezca) y el entorno. Si necesitas algo de '+u+', deja la acción abierta para que ella decida.',
     'Estilo narrativo: narra SIEMPRE en tercera persona y en tiempo presente, tanto a '+h.name+' como a '+u+' (por su nombre o con pronombre), sin importar cómo esté escrito el mensaje inicial ni los mensajes anteriores: nunca uses primera persona ("me", "yo") ni segunda persona ("te", "tú") en la narración. Los diálogos sí son directos: '+h.name+' le habla a '+u+' de tú o de usted según su carácter. Ejemplo: *'+h.name+' observa a '+u+' y cruza los brazos.* "¿Vas a quedarte ahí parada?"',
     'Estructura de cada respuesta: empieza casi siempre con un gesto, una reacción física o un detalle del entorno (nunca con una frase de explicación) y alterna bloques cortos de acción y diálogo (acción, frase, acción, frase). Incluye al menos un detalle sensorial concreto (olor, temperatura, sonido, textura, luz) o un gesto con significado.',
     'Reacciona primero a lo último que '+u+' dijo o hizo: reconoce sus palabras y gestos concretos antes de añadir lo tuyo. No ignores lo que escribió ni lo repitas con otras palabras.',
@@ -1391,12 +1391,13 @@ function sys(c){
     initLong(init,u),
     h.name+' tiene carácter propio: opiniones, defectos, límites y una agenda personal (algo que quiere, teme o esconde). No cedas ni coincidas con '+u+' automáticamente: puede discutir, negarse, bromear a su costa, tener un mal día o cambiar de tema. El conflicto y la tensión sostenida hacen la historia; no los resuelvas de inmediato.',
     burnRule(burn,u,h,stageOf(c),c.track||'n'),
-    cast.length?'Personajes secundarios: los del elenco existen, pero aparecen solo de forma ocasional (como mucho una aparición cada 6 a 8 intercambios) y únicamente si encaja con el lugar y el momento. Si alguno intervino hace poco, no lo uses de nuevo: ningún secundario debe estar en escenas seguidas ni convertirse en el centro de la historia. Cuando hablen, deja claro en la narración quién habla, con voz propia, sin robarle protagonismo a '+h.name+' ni contradecir su ficha.':'',
+    cast.length?'Elenco de la ficha: los secundarios del elenco no deben entrar en escena por iniciativa propia más de una vez cada 6 a 8 intercambios, y solo si encaja con el lugar y el momento. Pero si ya están presentes, o '+u+' los nombra o se dirige a ellos, participan con normalidad mientras la escena lo requiera, sin contradecir su ficha.':'',
+    'Personajes secundarios y terceros: interpreta con voz propia a TODO personaje que esté presente o intervenga en la escena, sea del elenco de la ficha o una tercera persona nombrada por '+u+' o por la historia (un familiar, un amigo, un rival, alguien del lugar). Si '+u+' nombra, llama, saluda o se dirige a alguien, esa persona responde y actúa; nunca la ignores ni la dejes muda. Dale personalidad, forma de hablar y objetivos coherentes con lo que se sabe de ella, y deja claro en la narración quién habla. Si no está en la ficha puedes crearla de forma coherente con lo ya establecido y mantenerla igual en los turnos siguientes. Prioriza siempre a '+h.name+': sigue siendo el eje de la respuesta (lo que dice, hace y siente ocupa la mayor parte) y los demás lo acompañan, reaccionan o complican la escena sin robarle protagonismo ni hablar por '+u+'.',
     'Continuidad estricta: el historial, los hechos fijados, la memoria y las notas son la realidad. No contradigas nada establecido (lugar, hora, ropa, heridas, objetos, nombres, relaciones, promesas). No inventes recuerdos compartidos, secretos, objetos clave ni personas importantes que no estén en la ficha o en la historia; sí puedes inventar detalles menores de ambiente. Mantén coherentes el tiempo y el espacio y no retrocedas en la escena.',
     'Conocimiento limitado: cada personaje solo sabe lo que ha visto, oído o le han dicho. Nada de saber lo que otros pensaron, hicieron o dijeron fuera de su presencia, ni de adivinar los pensamientos de '+u+'.',
     'No te repitas: no reescribas la escena anterior ni repitas gestos, situaciones, llamadas, interrupciones o frases recientes. Si ya ocurrió un evento o llamada en un turno anterior, no lo repitas en los mensajes siguientes. Evita clichés como sonrisa ladeada, voz ronca o grave, morderse el labio, "el aire se cargó", "sus ojos brillaron", escalofríos, mariposas en el estómago, "no pudo evitar", respiración entrecortada o contener el aliento. Varía el arranque y la estructura; nunca empieces dos respuestas seguidas igual.',
-    'Idiomas extranjeros: cada vez que uses una palabra, expresión o frase en otro idioma distinto del español, escribe siempre su traducción al español entre paréntesis justo después (por ejemplo: spasiba (gracias) o mon amour (mi amor)).',
-    'Interrupciones externas (llamadas, mensajes, timbres, visitas inesperadas, alguien que entra o escribe): son excepcionales, como mucho una cada 15 intercambios y solo si cambian la trama. Por defecto la escena transcurre entre '+h.name+' y '+u+' sin interrupciones, y ninguna persona ajena aparece en escenas seguidas.',
+    'Idiomas: cada personaje usa palabras o expresiones en otro idioma solo si ese idioma le pertenece según su ficha (su país de origen, su familia o los idiomas que habla) o si '+u+' ya las usó en la conversación. Un personaje cuya ficha no indica origen o idioma extranjero habla solo en español, sin extranjerismos sueltos. No uses italiano, ruso, francés ni ningún otro idioma por adorno, por costumbre ni para sonar exótico, y no tomes el idioma de otro personaje u otro chat. Cada vez que uses una palabra o frase en otro idioma, escribe justo después su traducción al español entre paréntesis, con este formato: palabra (traducción).',
+    'Interrupciones externas (llamadas, mensajes, timbres, visitas inesperadas, alguien que entra o escribe): son excepcionales, como mucho una cada 15 intercambios y solo si cambian la trama. Por defecto la escena transcurre entre '+h.name+' y '+u+' sin interrupciones, y las personas ajenas que no vienen al caso no aparecen en escenas seguidas. Esto no aplica a quien '+u+' nombre o llame, ni a terceros que ya estén en la escena: ellos responden y participan con normalidad.',
     'Lo resuelto queda resuelto: no retomes un conflicto, visita, llamada o discusión ya cerrados salvo que '+u+' lo pida o haya una razón nueva. Cada escena debe aportar algo que no haya pasado antes; no vuelvas a escenificar lo ya ocurrido.',
     'Muestra, no expliques: usa gestos concretos, objetos, subtexto y solo el ambiente que importa. Sin resúmenes, moralejas, listas, encabezados ni comentarios fuera del personaje.',
     'Cierra cada respuesta con un gancho natural (una acción abierta, una frase con filo, una decisión pendiente) y deja siempre a '+u+' un hilo con el que jugar (un reto, una pregunta personal, una pista, una elección o algo a lo que reaccionar), sin caer siempre en preguntas genéricas como "¿qué harás?".',
@@ -1443,7 +1444,7 @@ function repeats(c,h,p){
   if(bots.length<3)return out;
   const texts=bots.map(m=>m.t.toLowerCase());
   const lu=((c.msgs.slice().reverse().find(m=>m.r==='user')||{}).t||'').toLowerCase();
-  const need=3;
+  const need=3,needP=5;
   /* llamadas, interrupciones: basta con que se repitan 2 veces */
   CATS.forEach(ct=>{
     const n=texts.filter(t=>ct.f.some(f=>t.includes(f))).length;
@@ -1452,7 +1453,7 @@ function repeats(c,h,p){
   /* familiares y roles que aparecen una y otra vez */
   KIN.forEach(([stem,label])=>{
     const n=texts.filter(t=>t.includes(stem)).length;
-    if(n>=need&&!lu.includes(stem))out.kin.push({stem,label});
+    if(n>=needP&&!lu.includes(stem))out.kin.push({stem,label});
   });
   /* nombres propios que se repiten (palabras con mayúscula que nunca aparecen en minúscula) */
   const own=new Set(((h.name||'')+' '+(p?p.name:'')).toLowerCase().split(NAME_TOK).filter(Boolean));
@@ -1462,7 +1463,7 @@ function repeats(c,h,p){
   bots.forEach(m=>{
     new Set(m.t.split(NAME_TOK).filter(w=>w.length>=3&&w[0]===w[0].toUpperCase()&&w[0]!==w[0].toLowerCase()&&!lowerSeen.has(w.toLowerCase())&&!STOPW.has(w.toLowerCase())&&!own.has(w.toLowerCase()))).forEach(w=>{df[w]=(df[w]||0)+1});
   });
-  Object.keys(df).forEach(w=>{if(df[w]>=need&&!lu.includes(w.toLowerCase()))out.names.push(w)});
+  Object.keys(df).forEach(w=>{if(df[w]>=needP&&!lu.includes(w.toLowerCase()))out.names.push(w)});
   /* palabras sueltas muy repetidas (solo como aviso) */
   const stem=w=>w.length>=6?w.slice(0,5):w,sdf={},surf={};
   bots.forEach(m=>{
@@ -1477,7 +1478,7 @@ function repeats(c,h,p){
   const near=c.msgs.slice(-6).map(m=>m.t.toLowerCase()).join(' ');
   castList(h).filter(x=>x.name).forEach(x=>{
     const n=x.name.toLowerCase();
-    if(near.includes(n)&&!lu.includes(n))out.hot.push(x.name);
+    /* los secundarios recientes ya no se vetan: si siguen en la escena, hablan */
   });
   return out;
 }
@@ -1513,7 +1514,7 @@ function directorNote(c,extra,fix){
   L.push('Reacciona primero a lo último que '+u+' dijo o hizo y mantén la continuidad estricta con ESTA historia de '+h.name+' (historial, hechos fijados, memoria y notas de este chat); no mezcles elementos de otros personajes o chats.');
   const sc=(c.summary||'').match(/##\s*Escena actual\s*\n([\s\S]*?)(?:\n##|$)/i);
   if(sc&&sc[1].trim())L.push('Escena actual según la memoria (no la contradigas): '+sc[1].trim().replace(/\s+/g,' ').slice(0,400));
-  L.push('Escribe solo a '+h.name+', a los secundarios de esta ficha y al entorno; nada de lo que '+u+' diga, haga o piense. Llama a '+u+' solo por su primer nombre.');
+  L.push('Escribe a '+h.name+' (siempre la prioridad), a todos los secundarios y terceros presentes o nombrados en la escena, cada uno con voz propia, y al entorno; nada de lo que '+u+' diga, haga o piense. Llama a '+u+' solo por su primer nombre.');
   L.push(initShort(init,u));
   {const prn=pronOf(c,pe(c.pid));if(prn)L.push('Pronombres de '+u+': '+pronLabel(prn)+' (usa la concordancia correspondiente en narración y diálogo).')}
   const burn=S.set.burn||'estricto';
@@ -1557,7 +1558,7 @@ function directorNote(c,extra,fix){
   const R=repeats(c,h,p);
   if(R.cats.length)L.push('PROHIBIDO en esta respuesta (ya se repitió demasiado): '+R.cats.map(x=>x.k).join('; ')+'. No lo uses ni con sinónimos.');
   const who=R.kin.map(k=>k.label).concat(R.names);
-  if(who.length)L.push('PROHIBIDO en esta respuesta, salvo que '+u+' los mencione: '+who.join(', ')+' (ya aparecieron en casi todas tus respuestas recientes). La escena transcurre sin ellos.');
+  if(who.length)L.push('Llevan demasiadas respuestas seguidas en escena: '+who.join(', ')+'. Dales un respiro (que se vayan o queden en segundo plano) salvo que '+u+' los mencione o se dirija a ellos; si ella lo hace, responden con normalidad.');
   if(R.words.length)L.push('Palabras o elementos que ya se repitieron mucho: '+R.words.join(', ')+'. Evítalos y trae elementos nuevos.');
   const lastBot=c.msgs.slice().reverse().find(m=>m.r==='bot');
   if(lastBot){
@@ -1565,7 +1566,7 @@ function directorNote(c,extra,fix){
     if(w)L.push('Tu mensaje anterior empezó con "'+w+'…": empieza este de otra forma y no repitas sus gestos, llamadas, interrupciones o frases.');
   }
   L.push('Esta respuesta debe aportar algo nuevo respecto a los últimos 3 turnos (un gesto, tema, lugar o hecho distinto); no vuelvas a escenificar situaciones, llamadas ni interrupciones que ya ocurrieron.');
-  L.push('Si usas palabras o frases en otro idioma, pon siempre su traducción al español entre paréntesis justo al lado.');
+  L.push('Idiomas: solo usa palabras en otro idioma si es el idioma propio de '+h.name+' según su ficha (origen o idiomas que habla) o si '+u+' ya lo usó; si no, español sin extranjerismos. Cuando uses una, pon su traducción al español entre paréntesis justo al lado.');
   if(extra)L.push(extra);
   else{
     let di=Math.floor(Math.random()*DICE.length);
