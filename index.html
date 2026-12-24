@@ -203,6 +203,9 @@ h2{margin:0 0 4px;font-size:17px}
 .pr .av{width:56px;height:56px;font-size:22px}
 .ov.sheet{align-items:flex-end;padding:0}
 .ov.sheet .box{width:min(560px,100vw);border-radius:20px 20px 0 0;max-height:80dvh;padding-bottom:calc(14px + var(--sab))}
+/* barra fija arriba en la ficha: el botón de cerrar siempre a mano */
+.vwTop{position:sticky;top:-14px;z-index:3;display:flex;align-items:center;justify-content:space-between;margin:-14px -14px 10px;padding:6px 8px 6px 14px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--mut);font-size:12.5px;font-weight:600;letter-spacing:.3px}
+.vwx{width:40px;min-height:40px;padding:0;font-size:18px;line-height:1;border-radius:12px;flex:none}
 .shl{display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .shi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:48px;border-radius:12px;padding:8px 11px}
 .shi.on{background:var(--ac2);border-color:var(--ac)}
@@ -544,6 +547,7 @@ html{background:#090d16}
 
 <div class="ov" id="dView" role="dialog" aria-modal="true">
   <div class="box">
+    <div class="vwTop"><span>Ficha</span><button type="button" class="vwx" id="vwX" aria-label="Cerrar ficha">✕</button></div>
     <div class="pr" id="vwHead" style="margin-top:0"></div>
     <div class="tgs" id="vwTags" style="margin-top:8px"></div>
     <div id="vwBody"></div>
@@ -1393,6 +1397,7 @@ function sys(c){
     burnRule(burn,u,h,stageOf(c),c.track||'n'),
     cast.length?'Elenco de la ficha: los secundarios del elenco no deben entrar en escena por iniciativa propia más de una vez cada 6 a 8 intercambios, y solo si encaja con el lugar y el momento. Pero si ya están presentes, o '+u+' los nombra o se dirige a ellos, participan con normalidad mientras la escena lo requiera, sin contradecir su ficha.':'',
     'Personajes secundarios y terceros: interpreta con voz propia a TODO personaje que esté presente o intervenga en la escena, sea del elenco de la ficha o una tercera persona nombrada por '+u+' o por la historia (un familiar, un amigo, un rival, alguien del lugar). Si '+u+' nombra, llama, saluda o se dirige a alguien, esa persona responde y actúa; nunca la ignores ni la dejes muda. Dale personalidad, forma de hablar y objetivos coherentes con lo que se sabe de ella, y deja claro en la narración quién habla. Si no está en la ficha puedes crearla de forma coherente con lo ya establecido y mantenerla igual en los turnos siguientes. Prioriza siempre a '+h.name+': sigue siendo el eje de la respuesta (lo que dice, hace y siente ocupa la mayor parte) y los demás lo acompañan, reaccionan o complican la escena sin robarle protagonismo ni hablar por '+u+'.',
+    'Escenas con varios personajes: si '+h.name+' y '+u+' llegan a un lugar donde se sabe o se espera que haya más gente (una sala corporativa, una reunión, una fiesta, una comida familiar, un aula), esa gente está ahí y actúa. No te limites a '+h.name+': da iniciativa propia a los presentes. Mientras la escena dure, haz que en cada respuesta al menos uno o dos de ellos tomen la palabra o actúen por su cuenta (saludar, presentarse, preguntar, proponer, discrepar, interrumpir, hacer un comentario, cuchichear con otro, reaccionar a la llegada), sin esperar a que '+u+' les hable. Cada uno con nombre, voz, intereses y actitud distintos (jerarquía, rivalidades, alianzas, humor, nervios), coherentes con el lugar y con lo ya establecido; si el escenario ya tiene personajes en la ficha o en el historial, úsalos primero. Reparte la atención: '+h.name+' sigue siendo el eje, pero el resto del grupo se siente vivo, conversa entre sí, empuja la trama o complica la escena. Nunca hables, decidas ni actúes por '+u+'.',
     'Continuidad estricta: el historial, los hechos fijados, la memoria y las notas son la realidad. No contradigas nada establecido (lugar, hora, ropa, heridas, objetos, nombres, relaciones, promesas). No inventes recuerdos compartidos, secretos, objetos clave ni personas importantes que no estén en la ficha o en la historia; sí puedes inventar detalles menores de ambiente. Mantén coherentes el tiempo y el espacio y no retrocedas en la escena.',
     'Conocimiento limitado: cada personaje solo sabe lo que ha visto, oído o le han dicho. Nada de saber lo que otros pensaron, hicieron o dijeron fuera de su presencia, ni de adivinar los pensamientos de '+u+'.',
     'No te repitas: no reescribas la escena anterior ni repitas gestos, situaciones, llamadas, interrupciones o frases recientes. Si ya ocurrió un evento o llamada en un turno anterior, no lo repitas en los mensajes siguientes. Evita clichés como sonrisa ladeada, voz ronca o grave, morderse el labio, "el aire se cargó", "sus ojos brillaron", escalofríos, mariposas en el estómago, "no pudo evitar", respiración entrecortada o contener el aliento. Varía el arranque y la estructura; nunca empieces dos respuestas seguidas igual.',
@@ -1486,8 +1491,6 @@ function repeats(c,h,p){
 function violations(text,c,h,p){
   const t=String(text||'').toLowerCase(),R=repeats(c,h,p),bad=[];
   R.cats.forEach(ct=>{if(ct.f.some(f=>t.includes(f)))bad.push(ct.k)});
-  R.kin.forEach(k=>{if(t.includes(k.stem))bad.push(k.label)});
-  R.names.forEach(n=>{if(t.includes(n.toLowerCase()))bad.push(n)});
   R.hot.forEach(n=>{if(t.includes(n.toLowerCase()))bad.push(n)});
   return [...new Set(bad)];
 }
@@ -1514,7 +1517,7 @@ function directorNote(c,extra,fix){
   L.push('Reacciona primero a lo último que '+u+' dijo o hizo y mantén la continuidad estricta con ESTA historia de '+h.name+' (historial, hechos fijados, memoria y notas de este chat); no mezcles elementos de otros personajes o chats.');
   const sc=(c.summary||'').match(/##\s*Escena actual\s*\n([\s\S]*?)(?:\n##|$)/i);
   if(sc&&sc[1].trim())L.push('Escena actual según la memoria (no la contradigas): '+sc[1].trim().replace(/\s+/g,' ').slice(0,400));
-  L.push('Escribe a '+h.name+' (siempre la prioridad), a todos los secundarios y terceros presentes o nombrados en la escena, cada uno con voz propia, y al entorno; nada de lo que '+u+' diga, haga o piense. Llama a '+u+' solo por su primer nombre.');
+  L.push('Escribe a '+h.name+' (siempre la prioridad), a todos los secundarios y terceros presentes o nombrados en la escena, cada uno con voz propia (si hay varias personas presentes, ellas también toman la iniciativa), y al entorno; nada de lo que '+u+' diga, haga o piense. Llama a '+u+' solo por su primer nombre.');
   L.push(initShort(init,u));
   {const prn=pronOf(c,pe(c.pid));if(prn)L.push('Pronombres de '+u+': '+pronLabel(prn)+' (usa la concordancia correspondiente en narración y diálogo).')}
   const burn=S.set.burn||'estricto';
@@ -1558,7 +1561,7 @@ function directorNote(c,extra,fix){
   const R=repeats(c,h,p);
   if(R.cats.length)L.push('PROHIBIDO en esta respuesta (ya se repitió demasiado): '+R.cats.map(x=>x.k).join('; ')+'. No lo uses ni con sinónimos.');
   const who=R.kin.map(k=>k.label).concat(R.names);
-  if(who.length)L.push('Llevan demasiadas respuestas seguidas en escena: '+who.join(', ')+'. Dales un respiro (que se vayan o queden en segundo plano) salvo que '+u+' los mencione o se dirija a ellos; si ella lo hace, responden con normalidad.');
+  if(who.length)L.push('Llevan demasiadas respuestas seguidas en escena: '+who.join(', ')+'. Dales un respiro (que se vayan o queden en segundo plano) salvo que '+u+' los mencione o se dirija a ellos; si ella lo hace, responden con normalidad. Si la escena es una reunión o evento con varias personas donde deben seguir presentes, ignora este aviso.');
   if(R.words.length)L.push('Palabras o elementos que ya se repitieron mucho: '+R.words.join(', ')+'. Evítalos y trae elementos nuevos.');
   const lastBot=c.msgs.slice().reverse().find(m=>m.r==='bot');
   if(lastBot){
@@ -2878,6 +2881,7 @@ $('#vProfile').onclick=e=>{
 $('#charTags').onclick=e=>{const b=e.target.closest('[data-tg]');if(!b)return;charTag=b.dataset.tg;renderChars()};
 $('#charQ').oninput=e=>{charQ=e.target.value;renderChars()};
 $('#vwClose').onclick=()=>closeDlg($('#dView'));
+$('#vwX').onclick=()=>closeDlg($('#dView'));
 $('#catTags').onclick=e=>{const b=e.target.closest('[data-tg]');if(!b)return;catTag=b.dataset.tg;renderCatalog(catalogCache)};
 $('#bSug').onclick=sugMenu;
 $('#bTr').onclick=openTr;
